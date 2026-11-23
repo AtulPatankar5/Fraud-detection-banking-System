@@ -32,5 +32,7 @@ public enum ErrorCode {
     // System errors
     DATA_CONFLICT,
     DATABASE_ERROR,
-    INTERNAL_SERVER_ERROR
+    INTERNAL_SERVER_ERROR,
+
+     INVALID_OTP
 }

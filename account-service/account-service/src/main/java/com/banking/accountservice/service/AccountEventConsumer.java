@@ -25,8 +25,7 @@ public class AccountEventConsumer {
      */
     @KafkaListener(topics = "transaction.completed")
     public void consumeTransactionCompleted(
-            @Payload Map<String, Object> payload
-    ) {
+            @Payload Map<String, Object> payload) {
         try {
 
             String receiverAccount = payload.get("receiverAccountNumber").toString();
@@ -35,9 +34,9 @@ public class AccountEventConsumer {
             log.info("Crediting account : {} and amount : {}", receiverAccount, amount);
             accountService.creditBalance(receiverAccount, amount);
 
-
         } catch (Exception e) {
             log.error("Error Crediting amount: {}", e.getMessage());
+            throw e;
         }
     }
 

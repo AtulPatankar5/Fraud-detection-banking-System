@@ -152,6 +152,7 @@ public class GlobalExceptionhander {
 
             case SAGA_EXECUTION_FAILED, SAGA_COMPENSATION_FAILED, SAGA_TIMEOUT, TRANSACTION_FAILED, DATABASE_ERROR,
                  INTERNAL_SERVER_ERROR -> HttpStatus.INTERNAL_SERVER_ERROR;
+            case INVALID_OTP -> HttpStatus.BAD_REQUEST;
         };
     }
 }

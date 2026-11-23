@@ -42,13 +42,13 @@ public class AccountService {
         account.setPhone(request.getPhone());
         account.setAccountStatus(AccountStatus.ACTIVE);
         account.setAccountNumber(generateAccountNumber());
-        account.setDailyTransactionLimit(request.getAccountType() == AccountType.SAVINGS ? new BigDecimal("100000") : new BigDecimal("500000"));
+        account.setDailyTransactionLimit(
+                request.getAccountType() == AccountType.SAVINGS ? new BigDecimal("100000") : new BigDecimal("500000"));
         Account savedAccount = accountRepository.save(account);
         log.info("Account {} created : ", savedAccount.getAccountNumber());
 
         return mapToResponse(savedAccount);
     }
-
 
     // generate Unique 12 digit account number
     private String generateAccountNumber() {
@@ -97,7 +97,6 @@ public class AccountService {
         return account.getBalance();
     }
 
-
     /**
      * Block Account - called by Fraud Detection Service via kafka
      *
@@ -121,17 +120,29 @@ public class AccountService {
      */
     @Transactional
     public void deductBalance(String accountNumber, BigDecimal amount) {
-        log.info("Deducting balance for account number {}", accountNumber);
+
+        log.info("Deducting balance for account {}", accountNumber);
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Deduction amount must be greater than zero");
+        }
+
         Account account = getAccountOrThrow(accountNumber);
-        if (!account.getAccountStatus().equals(AccountStatus.ACTIVE)) {
+
+        if (account.getAccountStatus() != AccountStatus.ACTIVE) {
             throw new AccountNotActive("Account status is not ACTIVE");
         }
+
         if (account.getBalance().compareTo(amount) < 0) {
-            throw new InsufficientBalanceException("Insufficient balance for account number");
+            throw new InsufficientBalanceException(
+                    "Insufficient balance for account number " + accountNumber);
         }
+
         account.setBalance(account.getBalance().subtract(amount));
+
         accountRepository.save(account);
-        log.info("Balance Updated. new Balance {} ", account.getBalance());
+
+        log.info("Deduction successful. New balance: {}", account.getBalance());
     }
 
     /**
@@ -141,22 +152,27 @@ public class AccountService {
      */
     @Transactional
     public void creditBalance(String accountNumber, BigDecimal amount) {
-        log.info("Credit initiated for account number {} and amount  {}", accountNumber, amount);
+
+        log.info("Credit initiated for account {}", accountNumber);
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Credit amount must be greater than zero");
+        }
+
         Account account = getAccountOrThrow(accountNumber);
+
         account.setBalance(account.getBalance().add(amount));
+
         accountRepository.save(account);
 
-        log.info("Credit initiated. new Balance {} ", account.getBalance());
-
+        log.info("Credit successful for account {}. New balance: {}",
+                accountNumber, account.getBalance());
     }
 
     private Account getAccountOrThrow(String accountNumber) {
 
         return accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() ->
-                        new AccountNotFoundException(
-                                "Account not found with account number: " + accountNumber
-                        )
-                );
+                .orElseThrow(() -> new AccountNotFoundException(
+                        "Account not found with account number: " + accountNumber));
     }
 }
