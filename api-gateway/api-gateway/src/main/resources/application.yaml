@@ -68,3 +68,20 @@ logging:
   level:
     org.springframework.cloud.gateway: DEBUG
     reactor.netty: INFO
+
+
+security:
+  payload:
+    enabled: true
+
+    # Maximum allowed clock difference: 5 minutes
+    timestamp-tolerance-seconds: 300
+
+    # How long a nonce remains blocked in Redis
+    nonce-ttl-seconds: 600
+
+    # Client ID and corresponding shared secret
+    clients:
+      react-client: ${REACT_CLIENT_SECRET}
+      postman-client: ${POSTMAN_CLIENT_SECRET}
+
