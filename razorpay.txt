@@ -6,3 +6,7 @@ rzp_test_TwCCeXb658HIhg
 SMTP gmail Kholo app
 
 qvggbaghbgbydxog
+
+
+JWT ka secret
+s62vcg/wTX8FDRrkCFwu5GEPTBRuD3+kErE/V/msoQk=
