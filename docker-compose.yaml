@@ -1,41 +1,67 @@
 
-version: '3.8'
+name: banking-system
 
 services:
 
-  # REDIS - Fraud Detection + Rate Limiting
+  # ==========================================
+  # INFRASTRUCTURE
+  # ==========================================
+
+  # REDIS
   redis:
-    image: redis:latest
+    image: redis:7-alpine
     container_name: redis
+    command: redis-server --appendonly yes
     ports:
       - "6379:6379"
+    volumes:
+      - redis-data:/data
     networks:
       - banking-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  # MYSQL - All Service Databases
+  # MYSQL
   mysql:
     image: mysql:8.0
     container_name: mysql
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     networks:
       - banking-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h localhost -p"$${MYSQL_ROOT_PASSWORD}" --silent
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
-  # ZOOKEEPER - Required by Kafka
+  # ZOOKEEPER
   zookeeper:
     image: confluentinc/cp-zookeeper:7.4.0
     container_name: zookeeper
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
+    volumes:
+      - zookeeper-data:/var/lib/zookeeper/data
+      - zookeeper-log:/var/lib/zookeeper/log
     networks:
       - banking-network
+    restart: unless-stopped
 
-  # KAFKA - Event Streaming
+  # KAFKA
   kafka:
     image: confluentinc/cp-kafka:7.4.0
     container_name: kafka
@@ -46,17 +72,215 @@ services:
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
+
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka-data:/var/lib/kafka/data
     networks:
       - banking-network
+    restart: unless-stopped
+
+  # ==========================================
+  # ACCOUNT SERVICE
+  # ==========================================
+
+  account-service:
+    build:
+      context: ./account-service/account-service
+      dockerfile: Dockerfile
+    container_name: account-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    networks:
+      - banking-network
+    restart: unless-stopped
+
+  # ==========================================
+  # TRANSACTION SERVICE
+  # ==========================================
+
+  transaction-service:
+    build:
+      context: ./transaction-service/transaction-service
+      dockerfile: Dockerfile
+    container_name: transaction-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      account-service:
+        condition: service_started
+    networks:
+      - banking-network
+    restart: unless-stopped
+
+  # ==========================================
+  # PAYMENT SERVICE
+  # ==========================================
+
+  payment-service:
+    build:
+      context: ./payment-service/payment-service
+      dockerfile: Dockerfile
+    container_name: payment-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_PASSWORD: ${DB_PASSWORD}
+      RAZORPAY_API_KEY: ${RAZORPAY_API_KEY}
+      RAZORPAY_API_SECRET: ${RAZORPAY_API_SECRET}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    networks:
+      - banking-network
+    restart: unless-stopped
+
+  # ==========================================
+  # FRAUD DETECTION SERVICE
+  # ==========================================
+
+  fraud-detection-service:
+    build:
+      context: ./fraud-detection-service/fraud-detection-service
+      dockerfile: Dockerfile
+    container_name: fraud-detection-service
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+    depends_on:
+      kafka:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      account-service:
+        condition: service_started
+    networks:
+      - banking-network
+    restart: unless-stopped
+
+  # ==========================================
+  # NOTIFICATION SERVICE
+  # ==========================================
+
+  notification-service:
+    build:
+      context: ./notification-service/notification-service
+      dockerfile: Dockerfile
+    container_name: notification-service
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_PASSWORD: ${DB_PASSWORD}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      account-service:
+        condition: service_started
+    networks:
+      - banking-network
+    restart: unless-stopped
+
+  # ==========================================
+  # AUTH SERVICE
+  # ==========================================
+
+  auth-service:
+    build:
+      context: ./auth-service/auth-service
+      dockerfile: Dockerfile
+    container_name: auth-service
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET_BASE64: ${JWT_SECRET_BASE64}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - banking-network
+    restart: unless-stopped
+
+  # ==========================================
+  # API GATEWAY
+  # ==========================================
+
+  api-gateway:
+    build:
+      context: ./api-gateway/api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JWT_SECRET_BASE64: ${JWT_SECRET_BASE64}
+      REACT_CLIENT_SECRET: ${REACT_CLIENT_SECRET}
+      POSTMAN_CLIENT_SECRET: ${POSTMAN_CLIENT_SECRET}
+    depends_on:
+      redis:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      account-service:
+        condition: service_started
+      transaction-service:
+        condition: service_started
+      payment-service:
+        condition: service_started
+    networks:
+      - banking-network
+    restart: unless-stopped
+
+# ==========================================
+# VOLUMES
+# ==========================================
 
 volumes:
   mysql-data:
+  redis-data:
+  kafka-data:
+  zookeeper-data:
+  zookeeper-log:
+
+# ==========================================
+# NETWORKS
+# ==========================================
 
 networks:
   banking-network:

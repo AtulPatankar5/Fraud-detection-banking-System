@@ -1,0 +1,11 @@
+Command			What it does				When to use
+mvn clean		Deletes target directory		Fresh build
+mvn validate		Validates project			Check configuration
+mvn compile		Compiles source code			Check compilation
+mvn test		Executes unit tests			Test application
+mvn package		Creates JAR/WAR				Generate application artifact
+mvn verify		Runs verification checks		Validate build quality
+mvn install		Installs JAR in .m2			Share dependency locally
+mvn deploy		Uploads artifact remotely		CI/CD deployment
+mvn clean install	Cleans, builds, tests and installs	Complete local build
+mvn clean package	Cleans and generates JAR/WAR		Generate fresh artifact

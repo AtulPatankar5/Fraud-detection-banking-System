@@ -1,12 +1,7 @@
+
 spring:
   application:
     name: account-service
-
-  datasource:
-    url: jdbc:mysql://localhost:3306/a_account_service_db?createDatabaseIfNotExist=true
-    username: root
-    password: root
-    driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
     hibernate:
@@ -17,8 +12,6 @@ spring:
         dialect: org.hibernate.dialect.MySQLDialect
 
   kafka:
-    bootstrap-servers: localhost:9092
-
     consumer:
       group-id: account-service-group
       auto-offset-reset: earliest

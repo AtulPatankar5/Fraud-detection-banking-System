@@ -1,0 +1,13 @@
+
+spring:
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+account:
+  service:
+    url: http://localhost:8081

@@ -1,12 +1,7 @@
+
 spring:
   application:
     name: payment-service
-
-  datasource:
-    url: jdbc:mysql://localhost:3306/c_payment_service_db?createDatabaseIfNotExist=true
-    username: root
-    password: root
-    driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
     hibernate:
@@ -16,16 +11,10 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
 
-  kafka:
-    bootstrap-servers: localhost:9092
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.apache.kafka.common.serialization.StringSerializer
 server:
   port: 8083
 
-#Razorpay config
-
+# Razorpay configuration
 razorpay:
   key-id: ${RAZORPAY_API_KEY}
   key-secret: ${RAZORPAY_API_SECRET}

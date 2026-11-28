@@ -1,15 +1,8 @@
+
 spring:
   application:
     name: notification-service
 
-  # MySQL Database Configuration
-  datasource:
-    url: jdbc:mysql://localhost:3306/d_notification_service_db?createDatabaseIfNotExist=true
-    username: root
-    password: root
-    driver-class-name: com.mysql.cj.jdbc.Driver
-
-  # JPA / Hibernate Configuration
   jpa:
     hibernate:
       ddl-auto: update
@@ -18,10 +11,7 @@ spring:
       hibernate:
         format_sql: true
 
-  # Kafka Configuration
   kafka:
-    bootstrap-servers: localhost:9092
-
     consumer:
       group-id: notification-service-group
       auto-offset-reset: earliest
@@ -41,6 +31,7 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
   mail:
     host: smtp.gmail.com
     port: 587
@@ -56,11 +47,9 @@ spring:
           connectiontimeout: 5000
           timeout: 3000
           writetimeout: 5000
+
 server:
   port: 8085
-services:
-  account-service:
-    url: http://localhost:8081
 
 management:
   endpoints:

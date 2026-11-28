@@ -1,0 +1,9 @@
+.env.*
+!.env.example
+
+target/
+.git/
+.idea/
+*.iml
+*.log
+.env
