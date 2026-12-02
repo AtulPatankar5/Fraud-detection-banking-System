@@ -5,10 +5,8 @@ import com.banking.accountservice.dto.CreateAccountRequest;
 import com.banking.accountservice.entity.Account;
 import com.banking.accountservice.entity.AccountStatus;
 import com.banking.accountservice.entity.AccountType;
-import com.banking.accountservice.exception.customExceptions.AccountAlreadyPresent;
-import com.banking.accountservice.exception.customExceptions.AccountNotActive;
-import com.banking.accountservice.exception.customExceptions.AccountNotFoundException;
-import com.banking.accountservice.exception.customExceptions.InsufficientBalanceException;
+import com.banking.accountservice.exception.customExceptions.*;
+import com.banking.accountservice.repository.AccountProcessedEventRepository;
 import com.banking.accountservice.repository.AccountRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +22,8 @@ import java.security.SecureRandom;
 public class AccountService {
 
     private final AccountRepository accountRepository;
+
+    private final AccountProcessedEventRepository processedEventRepository;
 
     private static SecureRandom random = new SecureRandom();
 
@@ -105,7 +105,7 @@ public class AccountService {
     @Transactional
     public void blockAccount(String accountNumber) {
         log.info("Blocking account for account number {}", accountNumber);
-        Account account = getAccountOrThrow(accountNumber);
+        Account account = getAccountForUpdate(accountNumber);
         account.setAccountStatus(AccountStatus.BLOCKED);
         accountRepository.save(account);
         log.info("Account {} blocked", accountNumber);
@@ -119,7 +119,7 @@ public class AccountService {
      * @param amount
      */
     @Transactional
-    public void deductBalance(String accountNumber, BigDecimal amount) {
+    public void debitBalance(String accountNumber, BigDecimal amount) {
 
         log.info("Deducting balance for account {}", accountNumber);
 
@@ -127,10 +127,10 @@ public class AccountService {
             throw new IllegalArgumentException("Deduction amount must be greater than zero");
         }
 
-        Account account = getAccountOrThrow(accountNumber);
+        Account account = getAccountForUpdate(accountNumber);
 
         if (account.getAccountStatus() != AccountStatus.ACTIVE) {
-            throw new AccountNotActive("Account status is not ACTIVE");
+            throw new AccountNotActiveException("Account status is not ACTIVE");
         }
 
         if (account.getBalance().compareTo(amount) < 0) {
@@ -159,7 +159,7 @@ public class AccountService {
             throw new IllegalArgumentException("Credit amount must be greater than zero");
         }
 
-        Account account = getAccountOrThrow(accountNumber);
+        Account account = getAccountForUpdate(accountNumber);
 
         account.setBalance(account.getBalance().add(amount));
 
@@ -169,9 +169,49 @@ public class AccountService {
                 accountNumber, account.getBalance());
     }
 
+
+    @Transactional
+    public void creditBalanceForEvent( String transactionId, String eventId, String accountNumber, BigDecimal amount) {
+
+        if (transactionId == null || transactionId.isBlank()) {
+            throw new IllegalArgumentException("Transaction ID cannot be empty");
+        }
+
+        if (eventId == null || eventId.isBlank()) {
+            throw new EventNotPresentException("Event ID cannot be empty");
+        }
+
+        int inserted = processedEventRepository.insertIfAbsent(
+                transactionId,
+                eventId,
+                "TRANSACTION_COMPLETED"
+        );
+
+        if (inserted == 0) {
+            log.warn(
+                    "Transaction already processed. Skipping duplicate credit. Transaction ID: {}, Event ID: {}",
+                    transactionId, eventId
+            );
+            return;
+        }
+
+        log.info("Processing transaction event: {}", eventId);
+
+        creditBalance(accountNumber, amount);
+
+        log.info("Transaction event processed successfully: {}", eventId);
+    }
+
     private Account getAccountOrThrow(String accountNumber) {
 
         return accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new AccountNotFoundException(
+                        "Account not found with account number: " + accountNumber));
+    }
+
+    private Account getAccountForUpdate(String accountNumber) {
+
+        return accountRepository.findByAccountNumberForUpdate(accountNumber)
                 .orElseThrow(() -> new AccountNotFoundException(
                         "Account not found with account number: " + accountNumber));
     }

@@ -73,7 +73,7 @@ public class AccountController {
     @PutMapping("/{accountNumber}/deduct")
     public ResponseEntity<ApiResponse<Void>> deductBalance(@RequestParam @Positive BigDecimal amount,
                                                            @PathVariable String accountNumber) {
-        accountService.deductBalance(accountNumber, amount);
+        accountService.debitBalance(accountNumber, amount);
         return ResponseEntity.ok(ApiResponse.success(
                 "Amount deducted Successfully",
                 null)

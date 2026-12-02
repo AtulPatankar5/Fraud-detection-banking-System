@@ -35,75 +35,55 @@ public class TransactionEventConsumer {
      * Consumes verification.required event.
      * Generates OTP and requests customer verification.
      */
+
     @KafkaListener(topics = "verification.required")
-    public void consumerVerificationRequired(
-            @Payload Map<String, Object> payload) {
+    public void consumerVerificationRequired(@Payload Map<String, Object> payload) {
 
-        try {
-            String transactionId = (String) payload.get("transactionId");
-            String accountNumber = (String) payload.get("senderAccountNumber");
-            String reason = (String) payload.get("reason");
+        String transactionId = (String) payload.get("transactionId");
+        String accountNumber = (String) payload.get("senderAccountNumber");
+        String reason = (String) payload.get("reason");
 
-            log.info(
-                    "Verification required - Transaction {} and reason {}",
-                    transactionId,
-                    reason
-            );
+        log.info(
+                "Verification required - Transaction {} and reason {}",
+                transactionId,
+                reason
+        );
 
-            Transaction transaction = transactionRepository.findById(transactionId)
-                    .orElseThrow(() -> new TransactionNotFoundException(
-                            "Transaction not found: " + transactionId
-                    ));
+        Transaction transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new TransactionNotFoundException(
+                        "Transaction not found: " + transactionId
+                ));
 
-            // Process only transactions currently in PROCESSING state
-            if (transaction.getStatus() != TransactionStatus.PROCESSING) {
-
-                log.warn(
-                        "Transaction {} not processing. Skipping.",
-                        transactionId
-                );
-
-                return;
-            }
-
-            // Fetch customer email from Account Service
-            ApiResponse<AccountResponse> accountResponse =
-                    accountServiceClient.getAccountDetails(accountNumber);
-
-            if (accountResponse == null
-                    || !accountResponse.success()
-                    || accountResponse.data() == null
-                    || accountResponse.data().getEmail() == null
-                    || accountResponse.data().getEmail().isBlank()) {
-
-                throw new IllegalStateException(
-                        "Customer email not found for account: " + accountNumber
-                );
-            }
-
-            // Update transaction status
-            transaction.setEmail(accountResponse.data().getEmail());
-            transaction.setStatus(TransactionStatus.PENDING_VERIFICATION);
-            transactionRepository.save(transaction);
-
-            // Generate OTP, store in Redis and publish Kafka notification
-            otpService.generateAndPublishOtp(transaction, reason, 0);
-
-            log.info(
-                    "OTP generated and notification event published for transaction {}",
+        // Avoid unnecessary account-service calls for already processed events.
+        if (transaction.getStatus() != TransactionStatus.PROCESSING) {
+            log.warn(
+                    "Transaction {} is not processing. Skipping verification event.",
                     transactionId
             );
-
-        } catch (Exception e) {
-
-            log.error(
-                    "Error handling verification required for transaction",
-                    e
-            );
-
-            throw e;
+            return;
         }
+
+        ApiResponse<AccountResponse> accountResponse =
+                accountServiceClient.getAccountDetails(accountNumber);
+
+        if (accountResponse == null
+                || !accountResponse.success()
+                || accountResponse.data() == null
+                || accountResponse.data().getEmail() == null
+                || accountResponse.data().getEmail().isBlank()) {
+
+            throw new IllegalStateException(
+                    "Customer email not found for account: " + accountNumber
+            );
+        }
+
+        transactionService.processVerificationRequired(
+                transactionId,
+                accountResponse.data().getEmail(),
+                reason
+        );
     }
+
 
     /**
      * Consumes fraud.check.clean event.

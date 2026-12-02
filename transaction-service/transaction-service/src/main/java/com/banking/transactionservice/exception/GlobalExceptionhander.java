@@ -1,6 +1,7 @@
 package com.banking.transactionservice.exception;
 
 import com.banking.transactionservice.response.ApiResponse;
+import feign.FeignException;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,16 +9,24 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.messaging.handler.annotation.support.MethodArgumentTypeMismatchException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @RestControllerAdvice
 public class GlobalExceptionhander {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionhander.class);
+
+    private final ObjectMapper objectMapper;
+
+    public GlobalExceptionhander(ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
+    }
 
     // 1. Handle all custom business exceptions
     @ExceptionHandler(BusinessException.class)
@@ -113,6 +122,61 @@ public class GlobalExceptionhander {
                         ErrorCode.DATA_CONFLICT,
                         "The requested operation conflicts with existing data"
                 ));
+    }
+
+
+    // Handle errors returned by downstream services through Feign
+    @ExceptionHandler(FeignException.class)
+    public ResponseEntity<ApiResponse<Void>> handleFeignException(
+            FeignException exception) {
+
+        int statusCode = exception.status();
+        String response = exception.contentUTF8();
+
+        log.warn("Feign request failed. Status: {}, Response: {}",
+                statusCode, response);
+
+        try {
+            JsonNode root = objectMapper.readTree(response);
+
+            String message = root.path("message").asText(
+                    "Downstream service request failed"
+            );
+
+            String errorCodeValue = root.path("error")
+                    .path("code")
+                    .asText(ErrorCode.INTERNAL_SERVER_ERROR.name());
+
+            String details = root.path("error")
+                    .path("details")
+                    .asText("No additional details provided");
+
+            ErrorCode errorCode = ErrorCode.valueOf(errorCodeValue);
+
+            HttpStatus httpStatus = HttpStatus.valueOf(statusCode);
+
+            return ResponseEntity.status(httpStatus).body(
+                    ApiResponse.failure(
+                            message,
+                            errorCode,
+                            details
+                    )
+            );
+
+        } catch (Exception parsingException) {
+
+            log.error("Unable to parse downstream error response",
+                    parsingException);
+
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(
+                    ApiResponse.failure(
+                            "Downstream service request failed",
+                            ErrorCode.INTERNAL_SERVER_ERROR,
+                            "Received HTTP " + statusCode
+                                    + " from downstream service"
+                    )
+            );
+        }
     }
 
     // 8. Handle unexpected exceptions

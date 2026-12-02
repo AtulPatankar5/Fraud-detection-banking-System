@@ -10,7 +10,7 @@ In this distributed banking system, **Apache Kafka** acts as the asynchronous, e
 
 | # | Topic Name | Producer Service | Consumer Service(s) | Consumer Group ID | Partition Key | Business Trigger & Meaning |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | `transaction.initiated` | `transaction-service` | `fraud-detection-service` | `fraud-detection-group` | `transactionId` | Transfer initiated; triggers 3-rule fraud analysis |
+| **1** | `transaction.initiated` | `transaction-service` | `fraud-detection-service` | `fraud-service-group` | `transactionId` | Transfer initiated; triggers 3-rule fraud analysis |
 | **2** | `fraud.check.clean` | `fraud-detection-service` | `transaction-service` | `transaction-service-group` | `transactionId` | All fraud rules passed; authorizes transaction completion |
 | **3** | `verification.required` | `fraud-detection-service` | `transaction-service` | `transaction-service-group` | `transactionId` | Anomaly detected; instructs Transaction service to challenge user with OTP |
 | **4** | `transaction.otp.generated` | `transaction-service` | `notification-service` | `notification-service-group` | `transactionId` | OTP produced and cached; triggers dispatch of SMS/Email with OTP code |

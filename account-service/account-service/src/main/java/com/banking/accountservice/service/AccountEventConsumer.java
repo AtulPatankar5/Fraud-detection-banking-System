@@ -27,12 +27,14 @@ public class AccountEventConsumer {
     public void consumeTransactionCompleted(
             @Payload Map<String, Object> payload) {
         try {
-
-            String receiverAccount = payload.get("receiverAccountNumber").toString();
+            String transactionId = payload.get("transactionId").toString();
+            String eventId = payload.get("eventId").toString();
+            String receiverAccountId = payload.get("receiverAccountNumber").toString();
             BigDecimal amount = new BigDecimal(payload.get("amount").toString());
 
-            log.info("Crediting account : {} and amount : {}", receiverAccount, amount);
-            accountService.creditBalance(receiverAccount, amount);
+            log.info("Request for Crediting account : {} , transactionId: {} , amount : {} and eventId: {}  ",
+                    receiverAccountId, transactionId, amount, eventId);
+            accountService.creditBalanceForEvent(transactionId, eventId, receiverAccountId, amount);
 
         } catch (Exception e) {
             log.error("Error Crediting amount: {}", e.getMessage());

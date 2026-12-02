@@ -50,7 +50,6 @@ public class Transaction {
     @CreationTimestamp
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
     private LocalDateTime completedAt;
 
 }

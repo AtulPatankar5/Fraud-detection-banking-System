@@ -3,9 +3,9 @@ package com.banking.accountservice.exception.customExceptions;
 import com.banking.accountservice.exception.BusinessException;
 import com.banking.accountservice.exception.ErrorCode;
 
-public class AccountNotActive extends BusinessException {
+public class AccountNotActiveException extends BusinessException {
 
-    public AccountNotActive(String message) {
+    public AccountNotActiveException(String message) {
         super(ErrorCode.ACCOUNT_INACTIVE, message);
     }
 }

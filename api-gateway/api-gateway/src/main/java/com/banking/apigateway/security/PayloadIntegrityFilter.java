@@ -182,9 +182,9 @@ public class PayloadIntegrityFilter implements GlobalFilter, Ordered {
                     String calculatedHash =
                             HmacSignatureUtil.generatePayloadHash(requestBody);
 
-                    log.info("[{}] Payload hash validation:", requestId);
-                    log.info("[{}] Received hash  : {}", requestId, receivedHash);
-                    log.info("[{}] Calculated hash: {}", requestId, calculatedHash);
+//                    log.info("[{}] Payload hash validation:", requestId);
+//                    log.info("[{}] Received hash  : {}", requestId, receivedHash);
+//                    log.info("[{}] Calculated hash: {}", requestId, calculatedHash);
 
                     boolean hashMatches =
                             calculatedHash.equalsIgnoreCase(receivedHash);
@@ -203,7 +203,7 @@ public class PayloadIntegrityFilter implements GlobalFilter, Ordered {
                         );
                     }
 
-                    log.info("[{}] Payload hash validation successful", requestId);
+//                    log.info("[{}] Payload hash validation successful", requestId);
 
                     // STEP 6: Validate HMAC signature
                     String requestPath = request.getURI().getRawPath();
@@ -212,12 +212,12 @@ public class PayloadIntegrityFilter implements GlobalFilter, Ordered {
                         requestPath += "?" + request.getURI().getRawQuery();
                     }
 
-                    log.info("[{}] HMAC signature validation:", requestId);
-                    log.info("[{}] Signing method   : {}", requestId, method);
-                    log.info("[{}] Signing path     : {}", requestId, requestPath);
-                    log.info("[{}] Signing timestamp: {}", requestId, timestamp);
-                    log.info("[{}] Signing nonce    : {}", requestId, maskValue(nonce));
-                    log.info("[{}] Signing hash     : {}", requestId, calculatedHash);
+//                    log.info("[{}] HMAC signature validation:", requestId);
+//                    log.info("[{}] Signing method   : {}", requestId, method);
+//                    log.info("[{}] Signing path     : {}", requestId, requestPath);
+//                    log.info("[{}] Signing timestamp: {}", requestId, timestamp);
+//                    log.info("[{}] Signing nonce    : {}", requestId, maskValue(nonce));
+//                    log.info("[{}] Signing hash     : {}", requestId, calculatedHash);
 
                     String expectedSignature =
                             HmacSignatureUtil.generateSignature(
@@ -235,8 +235,8 @@ public class PayloadIntegrityFilter implements GlobalFilter, Ordered {
                                     signature
                             );
 
-                    log.info("[{}] HMAC signature valid: {}",
-                            requestId, signatureValid);
+//                    log.info("[{}] HMAC signature valid: {}",
+//                            requestId, signatureValid);
 
                     if (!signatureValid) {
 
@@ -251,18 +251,18 @@ public class PayloadIntegrityFilter implements GlobalFilter, Ordered {
                         );
                     }
 
-                    log.info("[{}] HMAC signature validation successful",
-                            requestId);
-
-                    // STEP 7: Validate nonce using Redis
+//                    log.info("[{}] HMAC signature validation successful",
+//                            requestId);
+//
+//                    // STEP 7: Validate nonce using Redis
                     String redisKey =
                             "payload:nonce:" + clientId + ":" + nonce;
-
-                    log.info("[{}] Redis nonce validation:", requestId);
-                    log.info("[{}] Redis nonce key: {}", requestId,
-                            "payload:nonce:" + clientId + ":" + maskValue(nonce));
-                    log.info("[{}] Nonce TTL: {} seconds",
-                            requestId, properties.getNonceTtlSeconds());
+//
+//                    log.info("[{}] Redis nonce validation:", requestId);
+//                    log.info("[{}] Redis nonce key: {}", requestId,
+//                            "payload:nonce:" + clientId + ":" + maskValue(nonce));
+//                    log.info("[{}] Nonce TTL: {} seconds",
+//                            requestId, properties.getNonceTtlSeconds());
 
                     return redisTemplate.opsForValue()
                             .setIfAbsent(

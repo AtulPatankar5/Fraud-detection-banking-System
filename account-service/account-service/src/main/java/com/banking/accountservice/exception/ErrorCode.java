@@ -25,5 +25,6 @@ public enum ErrorCode {
     // Database and system errors
     DATA_CONFLICT,
     DATABASE_ERROR,
+    EVENT_NOT_PRESENT,
     INTERNAL_SERVER_ERROR
 }

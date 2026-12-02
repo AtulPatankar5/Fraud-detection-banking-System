@@ -18,18 +18,20 @@ public class FraudDetectionEventConsumer {
     /**
      * Listens to transaction.initiated topic
      * Every transaction goes to fraud check before completing
+     * 
      * @param payload
      */
-    @KafkaListener(topics = "transaction.initiated", groupId = "fraud-detection-group")
+    @KafkaListener(topics = "transaction.initiated")
     public void consumeTransactionInitiated(@Payload Map<String, Object> payload) {
 
-        log.info("Received transaction for Fraud Check, {}", payload.get("transactionId"));
+        log.info(
+                "Received transaction for Fraud Check: {}",
+                payload.get("transactionId"));
 
-        try {
-            fraudDetectionService.checkTransaction(payload);
+        fraudDetectionService.checkTransaction(payload);
 
-        } catch (Exception e) {
-
-        }
+        log.info(
+                "Fraud check completed for transaction: {}",
+                payload.get("transactionId"));
     }
 }
