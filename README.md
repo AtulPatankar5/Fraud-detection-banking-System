@@ -1,351 +1,379 @@
-# 🏦 Distributed Banking & Real-Time Fraud Detection System
+# Distributed Banking & Real-Time Fraud Detection Platform
 
-[![Java](https://img.shields.io/badge/Java-17-orange.svg?style=flat&logo=openjdk)](https://www.oracle.com/java/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen.svg?style=flat&logo=springboot)](https://spring.io/projects/spring-boot)
-[![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-Gateway-blue.svg?style=flat&logo=spring)](https://spring.io/projects/spring-cloud-gateway)
-[![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-7.4.0-black.svg?style=flat&logo=apachekafka)](https://kafka.apache.org/)
-[![Redis](https://img.shields.io/badge/Redis-6.x%2F7.x-red.svg?style=flat&logo=redis)](https://redis.io/)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0-blue.svg?style=flat&logo=mysql)](https://www.mysql.com/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg?style=flat&logo=docker)](https://www.docker.com/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Java](https://img.shields.io/badge/Java-21%20%2F%2017-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.4-6DB33F?style=for-the-badge&logo=spring&logoColor=white)](https://spring.io/projects/spring-cloud)
+[![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-7.4.0-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
+[![Redis](https://img.shields.io/badge/Redis-In--Memory-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 
-An enterprise-grade, event-driven distributed banking ecosystem engineered with **Spring Boot 3**, **Spring Cloud Gateway**, **Apache Kafka**, **Redis**, and **MySQL**. 
-
-The system enables secure peer-to-peer fund transfers, payment gateway top-ups via **Razorpay**, and sub-millisecond **real-time fraud detection** using in-memory sliding window counters and baseline moving averages. Data consistency across decoupled microservice databases is guaranteed using the **SAGA Pattern** with automated compensating refunds.
+> **An event-driven, fault-tolerant banking microservices platform built with Java 21, Spring Boot 4, Spring Cloud Gateway, Apache Kafka, Redis, and MySQL.** Designed to demonstrate production-grade distributed systems patterns—including **Hybrid SAGA orchestration**, **sub-millisecond Redis fraud scoring**, **two-factor OTP verification with automated compensation**, **distributed token-bucket rate limiting**, and **external payment gateway webhook ingestion**.
 
 ---
 
-## 📑 Table of Contents
-- [🏦 Distributed Banking \& Real-Time Fraud Detection System](#-distributed-banking--real-time-fraud-detection-system)
-  - [📑 Table of Contents](#-table-of-contents)
-  - [🏛️ System Architecture](#️-system-architecture)
-  - [✨ Key Features](#-key-features)
-  - [📦 Microservices Ecosystem](#-microservices-ecosystem)
-  - [🔄 Core End-to-End Flows](#-core-end-to-end-flows)
-    - [1. Happy Path Fund Transfer](#1-happy-path-fund-transfer)
-    - [2. Fraud Detection \& Two-Factor OTP Challenge](#2-fraud-detection--two-factor-otp-challenge)
-    - [3. SAGA Compensating Refund \& Account Freeze](#3-saga-compensating-refund--account-freeze)
-  - [📨 Kafka Event Backbone \& Redis Matrix](#-kafka-event-backbone--redis-matrix)
-    - [Kafka Topics Registry (Port 9092)](#kafka-topics-registry-port-9092)
-    - [Redis In-Memory Engines (Port 6379)](#redis-in-memory-engines-port-6379)
-  - [🛠️ Tech Stack](#️-tech-stack)
-  - [🚀 Getting Started](#-getting-started)
-    - [1. Prerequisites](#1-prerequisites)
-    - [2. Clone the Repository](#2-clone-the-repository)
-    - [3. Start Infrastructure via Docker Compose](#3-start-infrastructure-via-docker-compose)
-    - [4. Build and Run the Microservices](#4-build-and-run-the-microservices)
-  - [📡 API Documentation \& Sample Requests](#-api-documentation--sample-requests)
-    - [1. Create a New Bank Account](#1-create-a-new-bank-account)
-    - [2. Check Account Balance](#2-check-account-balance)
-    - [3. Initiate Peer-to-Peer Transfer (SAGA Flow)](#3-initiate-peer-to-peer-transfer-saga-flow)
-    - [4. Verify OTP (For Flagged Transactions)](#4-verify-otp-for-flagged-transactions)
-    - [5. Create Razorpay Payment Order](#5-create-razorpay-payment-order)
+## Executive Summary
+
+Modern financial platforms cannot rely on monolithic ACID transactions or blocking Two-Phase Commit (2PC) protocols across independent services without sacrificing availability and throughput. This project implements a **6-microservice distributed banking architecture** structured around the **Database-per-Service** pattern, combining:
+
+1. **Synchronous Invariant Enforcement (OpenFeign)** — Immediate balance validation and fund reservation (`PUT /deduct`) before accepting a transfer into the asynchronous pipeline.
+2. **Asynchronous Event Choreography (Apache Kafka)** — Non-blocking fraud evaluation, receiver settlement, account freezing, and omnichannel notification across **9 domain event topics**.
+3. **Sub-Millisecond Stateful Analytics (Redis)** — Distributed API Gateway token-bucket rate limiting, 60-second sliding-window velocity checks, exponential moving-average anomaly detection, and TTL-managed OTP verification tokens.
+4. **SAGA Compensation & Idempotency** — Automated refund execution (`PUT /credit`), transaction flagging, and security-driven account blocking when fraud is confirmed or OTP challenges fail/expire, guarded by state-machine idempotency checks.
+5. **External Payment Rail Integration (Razorpay SDK)** — Order lifecycle management and asynchronous webhook processing (`payment.captured` / `payment.failed`).
 
 ---
 
-## 🏛️ System Architecture
+## Table of Contents
+
+- [Technology Stack & Engineering Matrix](#-technology-stack--engineering-matrix)
+- [System Architecture](#-system-architecture)
+- [What Was Built — Service-by-Service Summary](#-what-was-built--service-by-service-summary)
+- [End-to-End Distributed Flows](#-end-to-end-distributed-flows)
+- [Kafka Event Contracts & Redis Data Structures](#-kafka-event-contracts--redis-data-structures)
+- [Senior Engineering Decisions & Trade-Offs](#-senior-engineering-decisions--trade-offs)
+- [Local Setup & Execution](#-local-setup--execution)
+- [API Reference](#-api-reference)
+- [Architecture Decks & Deep-Dive Notes](#-architecture-decks--deep-dive-notes)
+
+---
+
+## Technology Stack & Engineering Matrix
+
+Every component and library used across the 6 services (`pom.xml` & `docker-compose.yaml`):
+
+| Category | Technology / Library | Version / Spec | Role in Platform |
+| :--- | :--- | :--- | :--- |
+| **Language & Runtime** | Java (`OpenJDK`) | Java `21` (Core Services), Java `17` (`payment-service`) | Core application runtime with modern JVM performance |
+| **Core Framework** | Spring Boot (`spring-boot-starter-parent`) | `4.0.0` | Microservice scaffolding, auto-configuration, DI, and lifecycle |
+| **Edge & Reactive Gateway** | Spring Cloud Gateway (`spring-cloud-starter-gateway-server-webflux`) | Spring Cloud `2025.1.4` | Non-blocking Netty/WebFlux reverse proxy & route predicates |
+| **Edge Security (Scaffolded)** | Spring Security + OAuth2 Resource Server | Spring Boot `4.0.0` | Gateway security dependencies (`spring-boot-starter-security`, `oauth2-resource-server`) |
+| **Inter-Service Sync RPC** | Spring Cloud OpenFeign (`spring-cloud-starter-openfeign`) | `2025.1.4` / `2025.1.0` | Declarative HTTP clients for balance checks, deductions, and SAGA refunds |
+| **Event Streaming Broker** | Apache Kafka + Spring Kafka (`spring-boot-starter-kafka`) | Confluent `cp-kafka:7.4.0` + `cp-zookeeper:7.4.0` | Asynchronous decoupled event bus across 9 banking & payment topics |
+| **In-Memory Data Store** | Redis (`spring-boot-starter-data-redis` / `-reactive`) | `redis:latest` (Port `6379`) | Distributed rate limiting, velocity windows, moving averages, OTP TTL cache |
+| **Relational Persistence** | MySQL + Spring Data JPA / Hibernate (`mysql-connector-j`) | MySQL `8.0` (Port `3306`) | Isolated schemas per bounded context (`BigDecimal(15,2)` financial precision) |
+| **Payment Gateway** | Razorpay Java SDK (`com.razorpay:razorpay-java`) | `1.4.10` | External order creation and payment webhook settlement |
+| **Observability** | Spring Boot Actuator (`spring-boot-starter-actuator`) | `4.0.0` | Health, info, and gateway route inspection endpoints (`/actuator/*`) |
+| **Validation & Serialization** | Jakarta Bean Validation + Jackson (`jackson-databind`) | `4.0.0` | DTO constraint enforcement (`@Valid`, `@Positive`, `@Email`) & JSON serde |
+| **Notifications / Mail** | Spring Boot Mail (`spring-boot-starter-mail`) | `4.0.0` | Mail starter integration configured alongside event-driven alert consumers |
+| **Developer Productivity** | Project Lombok + Apache Maven | Maven Wrapper (`mvnw`) | Boilerplate elimination & reproducible multi-service builds |
+| **Infrastructure** | Docker & Docker Compose | Compose `3.8` | Containerized Kafka, Zookeeper, Redis, and MySQL networking (`banking-network`) |
+
+---
+
+## System Architecture
 
 ```mermaid
 flowchart TB
-    Client(["🌐 Client Application / Frontend"])
+    Client(["Client / Web / Mobile"])
 
-    subgraph Edge ["🛡️ Edge & Ingress Layer"]
-        Gateway["API Gateway (Port 8080)<br/>• Route Reverse Proxy<br/>• Redis Token-Bucket Rate Limiter"]
+    subgraph Edge["Edge Layer (Reactive WebFlux)"]
+        GW["API Gateway :8080<br/>Spring Cloud Gateway + Redis Rate Limiter"]
     end
 
-    subgraph Ingest ["⚡ Infrastructure & Storage"]
-        Redis[("⚡ Redis (Port 6379)<br/>• Velocity Tracker (60s TTL)<br/>• Moving Average Baselines<br/>• OTP Store (5m TTL)<br/>• Gateway Rate Limit Tokens")]
-        Kafka[("📨 Apache Kafka (Port 9092)<br/>9 Asynchronous Event Topics")]
-        MySQL[("🗄️ MySQL 8.0 (Port 3306)<br/>Database-per-Service:<br/>• a_account_service_db<br/>• b_transaction_service_db<br/>• c_payment_service_db")]
+    subgraph Core["Core Banking & Payment Services"]
+        ACC["Account Service :8081<br/>Balances, Deduct/Credit, Account Freeze"]
+        TXN["Transaction Service :8082<br/>SAGA Orchestrator, OTP Challenge & Verify"]
+        PAY["Payment Service :8083<br/>Razorpay Orders & Webhooks"]
     end
 
-    subgraph Services ["📦 Microservices Ecosystem"]
-        AccountSvc["🏦 Account Service (Port 8081)<br/>• Account & Balance CRUD<br/>• Deduct & Credit APIs<br/>• Account Freezing"]
-        TxnSvc["💳 Transaction Service (Port 8082)<br/>• SAGA Coordinator<br/>• Transfer Lifecycle<br/>• OTP Verification"]
-        FraudSvc["🛡️ Fraud Detection Service (Port 8084)<br/>• Velocity Rate Check<br/>• Anomaly Spike Check<br/>• Balance Drain Check"]
-        NotifSvc["🔔 Notification Service (Port 8085)<br/>• Debit / Credit Receipts<br/>• OTP SMS Dispatch<br/>• Security Alerts"]
-        PaymentSvc["💰 Payment Service (Port 8083)<br/>• Razorpay Order Creation<br/>• Webhook Ingestion"]
+    subgraph Async["Async Intelligence & Notification"]
+        FRD["Fraud Detection Service :8084<br/>Velocity, Moving Avg & Balance Ratio"]
+        NOT["Notification Service :8085<br/>Debit/Credit, OTP, Fraud & Refund Alerts"]
     end
 
-    Client -->|HTTP REST| Gateway
-    Gateway -->|Rate-Limited Proxy| AccountSvc
-    Gateway -->|Rate-Limited Proxy| TxnSvc
-    Gateway -->|Rate-Limited Proxy| PaymentSvc
-    Gateway -. Rate Limit Check .-> Redis
+    subgraph Infra["Infrastructure Backbone"]
+        RD[("Redis :6379<br/>Rate Limits • Fraud State • OTP TTL")]
+        KFK[("Apache Kafka :9092<br/>9 Domain Event Topics")]
+        DB[("MySQL 8.0 :3306<br/>3 Isolated Service Schemas")]
+    end
 
-    TxnSvc -->|1. Sync Feign Call: Deduct Sender| AccountSvc
-    TxnSvc -->|2. Emit: transaction.initiated| Kafka
+    Client -->|"REST / HTTPS"| GW
+    GW -.->|"Token Bucket Check"| RD
+    GW -->|"Rate-Limited Proxy"| ACC
+    GW -->|"Rate-Limited Proxy"| TXN
+    GW -->|"Rate-Limited Proxy"| PAY
 
-    Kafka -->|Consume Initiated Event| FraudSvc
-    FraudSvc -. In-Memory Checks .-> Redis
-    FraudSvc -->|Sync Feign: Check Balance| AccountSvc
+    TXN -->|"1. Sync Feign: Deduct / Compensate"| ACC
+    FRD -->|"Sync Feign: Balance Check"| ACC
 
-    FraudSvc -->|Clean: fraud.check.clean| Kafka
-    FraudSvc -->|Suspicious: verification.required| Kafka
+    TXN -->|"2. Publish Events"| KFK
+    FRD -->|"Publish Verdicts"| KFK
+    PAY -->|"Publish Payment Events"| KFK
 
-    Kafka -->|Consume Verdicts| TxnSvc
-    TxnSvc -. Store / Verify OTP .-> Redis
-    TxnSvc -->|Compensate: Credit Sender| AccountSvc
-    TxnSvc -->|Emit: transaction.completed| Kafka
-    TxnSvc -->|Emit: fraud.detected| Kafka
-    TxnSvc -->|Emit: transaction.refunded| Kafka
-    TxnSvc -->|Emit: transaction.otp.generated| Kafka
+    KFK -->|"Consume Initiated"| FRD
+    KFK -->|"Consume Verdicts"| TXN
+    KFK -->|"Consume Completed / Fraud"| ACC
+    KFK -->|"Consume All Alert Topics"| NOT
 
-    Kafka -->|Credit Receiver & Block Account| AccountSvc
-    Kafka -->|Dispatch Alerts & Receipts| NotifSvc
-    PaymentSvc -->|Emit: payment.completed / failed| Kafka
+    FRD <-->|"Velocity & Moving Avg"| RD
+    TXN <-->|"OTP Store (5m TTL)"| RD
+
+    ACC --- DB
+    TXN --- DB
+    PAY --- DB
 ```
 
 ---
 
-## ✨ Key Features
+## What Was Built — Service-by-Service Summary
 
-- **🛡️ Distributed Rate Limiting:** Enforces client IP-based token-bucket limits via Spring Cloud Gateway and Redis Lua scripts to eliminate brute-force and DoS attacks.
-- **⚡ Sub-Millisecond Fraud Engine:** Analyzes live transaction events in under 2ms using Redis in-memory data structures:
-  1. **Velocity Check:** Tracks transactions in a 60-second sliding window (`INCR` + `EXPIRE 60s`).
-  2. **Spending Spike Baseline:** Computes exponential moving averages (`newAvg = (prev + curr)/2`) and flags amounts $> 5\times$ historical baseline.
-  3. **Balance Drain Protection:** Validates that transactions do not deplete $> 90\%$ of available liquid funds.
-- **🔄 SAGA Pattern & Eventual Consistency:** Eliminates slow, blocking two-phase commits (2PC). Uses synchronous reservation on sender funds and asynchronous settlement with automatic compensating transactions on failure.
-- **🔐 Two-Factor OTP Challenge:** Suspicious transactions are paused in a `PENDING_VERIFICATION` state. A 6-digit OTP is generated and cached in Redis with a 5-minute automated TTL.
-- **💳 Payment Gateway Integration:** Complete Razorpay SDK integration for online deposits, checkout modals, and webhook verification (`payment.captured` / `payment.failed`).
-- **🗃️ Database-per-Service Pattern:** Strict domain isolation across dedicated MySQL schemas (`a_account_service_db`, `b_transaction_service_db`, `c_payment_service_db`).
-- **🔔 Asynchronous Omnichannel Notifications:** Notification hub consuming 6 distinct Kafka topics to trigger simulated SMS, email, and security warnings.
+### 1. `api-gateway` (Port `8080`)
+- **Non-Blocking Edge Routing:** Built on reactive WebFlux (`spring-cloud-starter-gateway-server-webflux`), routing `/api/v1/accounts/**`, `/api/v1/transactions/**`, and `/api/v1/payments/**` to downstream services.
+- **Distributed Rate Limiting:** Implemented `RateLimiterConfig` (`KeyResolver` resolving client host IP) backed by Redis `RequestRateLimiter`:
+  - Accounts & Transactions: `replenishRate: 10/s`, `burstCapacity: 20`.
+  - Payments: `replenishRate: 5/s`, `burstCapacity: 10`.
+- **Observability:** Exposes `/actuator/health`, `/actuator/info`, and read-only `/actuator/gateway`.
+
+### 2. `account-service` (Port `8081` | DB: `a_account_service_db`)
+- **Account Onboarding & Lifecycle:** Generates cryptographically random, unique 12-digit account numbers via `SecureRandom`, assigns account types (`SAVINGS` with `100,000` daily limit; `CURRENT` with `500,000` daily limit), and manages `ACTIVE` / `BLOCKED` statuses.
+- **SAGA Execution Endpoints:**
+  - `PUT /api/v1/accounts/{accountNumber}/deduct` — Validates `ACTIVE` status and sufficient balance before debiting.
+  - `PUT /api/v1/accounts/{accountNumber}/credit` — Used both for receiver settlement and SAGA compensating refunds.
+  - `PUT /api/v1/accounts/{accountNumber}/block` — Freezes compromised accounts.
+- **Kafka Consumers (`AccountEventConsumer`):** Subscribes to `transaction.completed` (credits receiver) and `fraud.detected` (blocks flagged sender account).
+
+### 3. `transaction-service` (Port `8082` | DB: `b_transaction_service_db`)
+- **SAGA Coordinator (`TransactionService`):** Manages the full transaction state machine (`PENDING` → `PROCESSING` → `PENDING_VERIFICATION` → `COMPLETED` / `FLAGGED` / `FAILED`).
+- **Step 1 & 2 Execution:** Synchronously reserves sender funds via `AccountServiceClient` (OpenFeign), persists the `PROCESSING` record with a UUID reference number, and publishes `TransactionInitiatedEvent` to Kafka.
+- **2FA OTP Challenge & Compensation (`TransactionEventConsumer` & `verifyOtp`):**
+  - On `verification.required`: generates a 6-digit OTP, caches it in Redis (`verification:otp{transactionId}`) with a **5-minute TTL**, transitions status to `PENDING_VERIFICATION`, and emits `transaction.otp.generated`.
+  - On `POST /{transactionId}/verify?otp=...`:
+    - **Valid OTP:** Deletes OTP key (anti-replay), marks `COMPLETED`, emits `transaction.completed`.
+    - **Expired OTP (`null`):** Executes SAGA compensation (`creditBalance` refund), marks `FLAGGED`, emits `transaction.refunded`.
+    - **Wrong OTP:** Deletes OTP key, emits `fraud.detected` (triggering account block), refunds sender via SAGA compensation, marks `FLAGGED`, emits `transaction.refunded`.
+- **Idempotency Guards:** Enforces `transaction.getStatus() == TransactionStatus.PROCESSING` checks before completing clean transactions or generating OTPs, protecting against duplicate Kafka deliveries.
+
+### 4. `fraud-detection-service` (Port `8084` | Redis State Engine)
+- **Event-Driven Scoring (`FraudDetectionEventConsumer` & `FraudDetectionService`):** Consumes `transaction.initiated` (`groupId = "fraud-detection-group"`) and evaluates 3 configurable real-time rules:
+  1. **Velocity Check (`isVelocityExceeded`):** Atomic Redis `INCR` on `fraud:velocity:{accountNumber}` with a `60s` expiry window; flags if count exceeds `fraud.max-transaction-per-minute` (`5`).
+  2. **Spending Anomaly (`isAmountSuspicious`):** Maintains a running baseline in Redis (`fraud.avg_amount:{accountNumber}`), flags transactions exceeding `5x` (`fraud.suspicious-amount-multiplier`) the baseline, and updates the moving average using `BigDecimal` (`RoundingMode.HALF_UP`).
+  3. **Balance Ratio Drain (`isBalanceCheckFailed`):** Queries live balance via OpenFeign (`AccountServiceClient.getBalance`) and flags transfers exceeding `90%` (`fraud.max-balance-percentage: 0.90`) of available balance.
+- **Verdict Emission:** Publishes either `fraud.check.clean` or `verification.required` back to Kafka.
+
+### 5. `payment-service` (Port `8083` | DB: `c_payment_service_db`)
+- **Razorpay Order Creation (`PaymentService`):** Integrates `RazorpayClient` (`1.4.10`), converts decimal amounts to minor units (`* 100`), creates gateway orders, and persists `Payment` records (`CREATED`).
+- **Asynchronous Webhook Processing (`POST /api/v1/payments/webhook`):** Processes `payment.captured` and `payment.failed` Razorpay events, updates payment records (`COMPLETED` / `FAILED`), and emits `payment.completed` or `payment.failed` to Kafka. Includes CORS configuration (`corsConfig`).
+
+### 6. `notification-service` (Port `8085` | Pure Event Consumer)
+- **Unified Alert Hub (`NotificationService`):** Completely decoupled Kafka listener consuming **6 topics** (`transaction.otp.generated`, `transaction.completed`, `fraud.detected`, `transaction.refunded`, `payment.completed`, `payment.failed`) to dispatch structured alerts (OTP challenges, debit/credit alerts, account freeze warnings, refund confirmations, and Razorpay receipts).
 
 ---
 
-## 📦 Microservices Ecosystem
+## End-to-End Distributed Flows
 
-| Service | Port | Database | Primary Role & Interfaces |
-| :--- | :---: | :---: | :--- |
-| **`api-gateway`** | `8080` | Stateless | Spring Cloud Gateway, Redis token-bucket rate limiter, route forwarding. |
-| **`account-service`** | `8081` | `a_account_service_db` | Customer accounts, balance operations, account status (`ACTIVE`, `BLOCKED`). |
-| **`transaction-service`** | `8082` | `b_transaction_service_db` | SAGA orchestrator, transfer state machine, OTP generation, SAGA rollback. |
-| **`payment-service`** | `8083` | `c_payment_service_db` | Razorpay order generation, checkout handling, webhook callbacks. |
-| **`fraud-detection-service`** | `8084` | Redis In-Memory | 3-tier fraud engine, sliding window counters, moving average tracking. |
-| **`notification-service`** | `8085` | Stateless | Event consumer, sends receipts, OTP tokens, refund alerts, and fraud warnings. |
-
----
-
-## 🔄 Core End-to-End Flows
-
-### 1. Happy Path Fund Transfer
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as 👤 User
-    participant GW as 🛡️ API Gateway (8080)
-    participant TS as 💳 Transaction Svc (8082)
-    participant AS as 🏦 Account Svc (8081)
-    participant K as 📨 Kafka (9092)
-    participant FS as 🛡️ Fraud Svc (8084)
-    participant NS as 🔔 Notification Svc (8085)
+    actor User as Client
+    participant GW as API Gateway (:8080)
+    participant TS as Transaction Svc (:8082)
+    participant AS as Account Svc (:8081)
+    participant K as Kafka (:9092)
+    participant FS as Fraud Svc (:8084)
+    participant R as Redis (:6379)
+    participant NS as Notification Svc (:8085)
 
     User->>GW: POST /api/v1/transactions/transfer
-    GW->>TS: Forward Request (Rate Limit OK)
-    TS->>AS: Feign PUT /deduct (SAGA Step 1: Deduct Sender)
-    AS-->>TS: Balance Deducted (200 OK)
-    TS->>TS: Save Transaction (Status: PROCESSING)
-    TS->>K: Publish 'transaction.initiated'
+    GW->>R: Check IP Token Bucket Rate Limit
+    R-->>GW: Allowed
+    GW->>TS: Forward Transfer Request
+
+    Note over TS,AS: SAGA Step 1 - Synchronous Fund Reservation
+    TS->>AS: Feign PUT /accounts/{sender}/deduct
+    AS-->>TS: 200 OK (Balance Deducted)
+    TS->>TS: Save Transaction (PROCESSING)
+
+    Note over TS,K: SAGA Step 2 - Asynchronous Fraud Pipeline
+    TS->>K: Publish "transaction.initiated"
     TS-->>User: 201 Created (PROCESSING)
 
-    K->>FS: Consume 'transaction.initiated'
-    FS->>FS: Velocity <= 5, Amount Normal, Balance Ratio OK
-    FS->>K: Publish 'fraud.check.clean'
+    K->>FS: Consume "transaction.initiated"
+    FS->>R: Check Velocity (60s) & Moving Avg
+    FS->>AS: Feign GET /accounts/{sender}/balance
+    AS-->>FS: Current Balance
 
-    K->>TS: Consume Clean Verdict
-    TS->>TS: Update Status = COMPLETED
-    TS->>K: Publish 'transaction.completed'
+    alt Clean Transaction
+        FS->>K: Publish "fraud.check.clean"
+        K->>TS: Consume & Verify Status == PROCESSING
+        TS->>TS: Update Status = COMPLETED
+        TS->>K: Publish "transaction.completed"
+        par Settlement & Notification
+            K->>AS: Credit Receiver Account
+        and
+            K->>NS: Send Debit & Credit Alerts
+        end
+    else Suspicious Activity Detected
+        FS->>K: Publish "verification.required"
+        K->>TS: Generate 6-digit OTP
+        TS->>R: SET verification:otp{txId} (TTL 5m)
+        TS->>K: Publish "transaction.otp.generated"
+        K->>NS: Send OTP Challenge Alert
 
-    par Credit Receiver
-        K->>AS: Consume 'transaction.completed' ➔ Credit Receiver
-    and Send Receipts
-        K->>NS: Consume 'transaction.completed' ➔ Send Debit & Credit Alerts
+        User->>TS: POST /transactions/{txId}/verify?otp=...
+        alt Valid OTP
+            TS->>R: GET & DEL OTP Key
+            TS->>TS: Mark COMPLETED & Publish "transaction.completed"
+        else Wrong or Expired OTP (SAGA Compensation)
+            TS->>AS: Feign PUT /accounts/{sender}/credit (Refund)
+            TS->>TS: Mark FLAGGED + Emit "transaction.refunded"
+            opt Wrong OTP Entered
+                TS->>K: Publish "fraud.detected"
+                K->>AS: Freeze Account (Status = BLOCKED)
+            end
+        end
     end
 ```
 
 ---
 
-### 2. Fraud Detection & Two-Factor OTP Challenge
-If the Fraud Detection Service detects an anomaly (e.g. $> 5$ transfers within 60 seconds or amount $> 5\times$ historical average):
-1. **Fraud Flag:** Emits `verification.required` to Kafka.
-2. **OTP Generation:** Transaction Service switches status to `PENDING_VERIFICATION`, creates a 6-digit OTP, and stores it in Redis (`verification:otp{txId}`) with a **5-minute TTL**.
-3. **Dispatch:** Emits `transaction.otp.generated` ➔ Notification Service sends OTP alert to user phone/email.
-4. **Verification:** User calls `POST /api/v1/transactions/{id}/verify?otp=...`.
-5. **Success:** If OTP matches, Redis deletes the key (preventing replay attacks), marks transaction `COMPLETED`, and emits `transaction.completed` to credit the receiver.
+## Kafka Event Contracts & Redis Data Structures
 
----
+### Kafka Event Registry (9 Topics)
 
-### 3. SAGA Compensating Refund & Account Freeze
-If an unauthorized attacker enters the **wrong OTP** or the OTP **times out (5 minutes expire)**:
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Attacker as 🚨 User / Attacker
-    participant TS as 💳 Transaction Svc
-    participant R as ⚡ Redis
-    participant AS as 🏦 Account Svc
-    participant K as 📨 Kafka
-    participant NS as 🔔 Notification Svc
-
-    Attacker->>TS: POST /verify?otp=000000 (Wrong OTP)
-    TS->>R: GET verification:otp{txId} (Mismatch!)
-    TS->>R: DEL verification:otp{txId} (Anti-replay)
-
-    Note over TS,K: Step 1: Alert & Freeze
-    TS->>K: Publish 'fraud.detected'
-    K->>AS: Consume 'fraud.detected' ➔ Set AccountStatus = BLOCKED
-
-    Note over TS,AS: Step 2: SAGA Compensating Refund
-    TS->>AS: Feign PUT /credit?amount=X (Refund Sender)
-    AS-->>TS: Balance Restored (+X)
-
-    TS->>TS: Mark Status = FLAGGED (Reason: Wrong OTP)
-    TS->>K: Publish 'transaction.refunded'
-    K->>NS: Dispatch Critical Security Alert & Refund Receipt
-```
-
----
-
-## 📨 Kafka Event Backbone & Redis Matrix
-
-### Kafka Topics Registry (Port 9092)
-
-| Topic Name | Producer Service | Consumer Service(s) | Key | Purpose |
+| Topic | Producer | Consumer Group(s) | Partition Key | Trigger / Business Meaning |
 | :--- | :--- | :--- | :--- | :--- |
-| `transaction.initiated` | `transaction-service` | `fraud-detection-service` | `txId` | Triggers 3-rule fraud analysis |
-| `fraud.check.clean` | `fraud-detection-service` | `transaction-service` | `txId` | Authorizes completion of clean transfer |
-| `verification.required` | `fraud-detection-service` | `transaction-service` | `txId` | Requests OTP two-factor challenge |
-| `transaction.otp.generated` | `transaction-service` | `notification-service` | `txId` | Dispatches OTP SMS/Email to user |
-| `transaction.completed` | `transaction-service` | `account-service`, `notification-service` | `txId` | Credits receiver & dispatches receipts |
-| `fraud.detected` | `transaction-service` | `account-service`, `notification-service` | `senderAcc` | Freezes compromised account (`BLOCKED`) |
-| `transaction.refunded` | `transaction-service` | `notification-service` | `txId` | Alerts customer of refunded balance |
-| `payment.completed` | `payment-service` | `notification-service` | `paymentId` | Razorpay payment capture confirmation |
-| `payment.failed` | `payment-service` | `notification-service` | `paymentId` | Razorpay payment failure alert |
+| `transaction.initiated` | `transaction-service` | `fraud-detection-group` | `transactionId` | New transfer enters fraud scoring pipeline |
+| `fraud.check.clean` | `fraud-detection-service` | `transaction-service-group` | `transactionId` | All 3 fraud rules passed; finalize settlement |
+| `verification.required` | `fraud-detection-service` | `transaction-service-group` | `transactionId` | Anomaly detected; trigger 2FA OTP challenge |
+| `transaction.otp.generated` | `transaction-service` | `notification-service-group` | `transactionId` | Dispatch 6-digit OTP & fraud reason to user |
+| `transaction.completed` | `transaction-service` | `account-service-group`, `notification-service-group` | `transactionId` | Credit receiver balance & send debit/credit alerts |
+| `fraud.detected` | `transaction-service` | `account-service-group`, `notification-service-group` | `senderAccountNumber` | Freeze compromised account (`BLOCKED`) & alert user |
+| `transaction.refunded` | `transaction-service` | `notification-service-group` | `transactionId` | Notify sender that SAGA refund succeeded |
+| `payment.completed` | `payment-service` | `notification-service-group` | `paymentId` | Razorpay `payment.captured` webhook confirmed |
+| `payment.failed` | `payment-service` | `notification-service-group` | `paymentId` | Razorpay `payment.failed` webhook received |
 
-### Redis In-Memory Engines (Port 6379)
+### Redis In-Memory State Patterns
 
-| Key Pattern | Data Structure | TTL | Purpose |
-| :--- | :--- | :---: | :--- |
-| `request_rate_limiter.{ip}` | Lua Token Bucket | N/A | API Gateway rate limiting (10 req/s, burst 20). |
-| `fraud:velocity:{accountNumber}` | String Integer | `60s` | Incremented on transfer. Flags if count $> 5$ in 60s. |
-| `fraud.avg_amount:{accountNumber}` | String Decimal | Permanent | Baseline spending average. Flags transfers $> 5\times$ average. |
-| `verification:otp{transactionId}` | String (6 digits) | `5m` | Transient OTP token. Automatically evicted after 5 minutes. |
-
----
-
-## 🛠️ Tech Stack
-
-- **Language & Runtime:** Java 17, JVM
-- **Frameworks:** Spring Boot 3.x, Spring Cloud Gateway, Spring Data JPA, OpenFeign, Spring Kafka, Spring Data Redis
-- **Message Broker:** Apache Kafka 7.4.0, Zookeeper
-- **Caching & State:** Redis 7.x
-- **Databases:** MySQL 8.0 (InnoDB)
-- **External Payment Gateway:** Razorpay Java SDK
-- **Containerization:** Docker & Docker Compose
-- **Build Tool:** Apache Maven
+| Pattern / Key | Mechanism | TTL | Service | Purpose |
+| :--- | :--- | :---: | :--- | :--- |
+| Gateway Token Bucket | Spring Cloud `RedisRateLimiter` (Lua) | Dynamic | `api-gateway` | Per-IP burst & replenish rate protection |
+| `fraud:velocity:{accountNumber}` | Atomic `INCR` + `EXPIRE` on first hit | `60s` | `fraud-detection-service` | Sliding 1-minute high-frequency transfer detection |
+| `fraud.avg_amount:{accountNumber}` | `GET` / `SET` `BigDecimal` moving avg | Persistent | `fraud-detection-service` | Detects spending spikes `> 5x` baseline average |
+| `verification:otp{transactionId}` | `SET` with expiry + `DEL` on read | `5m` | `transaction-service` | Single-use OTP challenge with anti-replay eviction |
 
 ---
 
-## 🚀 Getting Started
+## Senior Engineering Decisions & Trade-Offs
+
+As a distributed systems architecture, several intentional design choices balance consistency, latency, and operational simplicity—alongside clear paths for production hardening:
+
+- **Hybrid SAGA over 2PC:** Synchronously locking sender liquidity upfront via OpenFeign eliminates double-spend races before Kafka ingestion, while keeping downstream settlement, fraud analysis, and notifications non-blocking and eventually consistent.
+- **Exact Financial Arithmetic:** All monetary columns (`precision = 15, scale = 2`), thresholds, and moving-average calculations use `BigDecimal` with `RoundingMode.HALF_UP` to eliminate IEEE-754 floating-point drift.
+- **Consumer Group Fan-Out & Key Partitioning:** Independent consumer groups (`account-service-group`, `notification-service-group`) process `transaction.completed` and `fraud.detected` independently without contention, while entity-level partition keys (`transactionId`, `senderAccountNumber`) preserve ordering per partition.
+- **Single-Use OTP & Instant Account Freeze:** Verifying a mismatched OTP deletes the Redis token immediately (preventing brute-force retries), compensates the sender's balance, and propagates `fraud.detected` to block the account.
+- **Production Hardening Roadmap:**
+  - *Dual-Write Atomicity:* Introduce the **Transactional Outbox Pattern** (MySQL outbox table + Debezium CDC) so DB commits and Kafka event publication are atomically coupled.
+  - *Gateway Auth & Webhook Verification:* Wire the JWT/OAuth2 resource server security filter chain in `api-gateway` and verify Razorpay `X-Razorpay-Signature` HMAC headers using `razorpay.webhook-secret`.
+  - *Resilience & Observability:* Add Resilience4j circuit breakers on Feign clients, Dead Letter Queues (`.DLT`) for failed Kafka consumers, and distributed tracing (Micrometer + OpenTelemetry).
+
+---
+
+## Local Setup & Execution
 
 ### 1. Prerequisites
-- [Java 17 JDK](https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html)
-- [Apache Maven 3.8+](https://maven.apache.org/)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- **Java 21 JDK** (Java 17+ compatible for `payment-service`)
+- **Docker & Docker Compose**
+- **Apache Maven** (or included `./mvnw` wrappers)
 
-### 2. Clone the Repository
-```bash
-git clone https://github.com/<your-username>/Banking-system.git
-cd Banking-system
-```
-
-### 3. Start Infrastructure via Docker Compose
-Start Kafka, Zookeeper, Redis, and MySQL with a single command:
+### 2. Start Core Infrastructure (Kafka, Zookeeper, Redis, MySQL)
 ```bash
 docker-compose up -d
-```
-Verify all containers are healthy:
-```bash
 docker ps
 ```
 
-### 4. Build and Run the Microservices
-Open separate terminal windows and run each microservice using Maven:
-
+### 3. Configure Environment Variables (Payment Service)
+Set your Razorpay test credentials before starting `payment-service`:
 ```bash
-# 1. Start Account Service (Port 8081)
-cd account-service/account-service
-./mvnw spring-boot:run
+export RAZORPAY_API_KEY=your_razorpay_key_id
+export RAZORPAY_API_SECRET=your_razorpay_key_secret
+```
+*(On Windows PowerShell, use `$env:RAZORPAY_API_KEY="..."` and `$env:RAZORPAY_API_SECRET="..."`.)*
 
-# 2. Start Transaction Service (Port 8082)
-cd transaction-service/transaction-service
-./mvnw spring-boot:run
+### 4. Run Microservices (Separate Terminals)
+```bash
+# Terminal 1: Account Service (:8081)
+cd account-service/account-service && ./mvnw spring-boot:run
 
-# 3. Start Fraud Detection Service (Port 8084)
-cd fraud-detection-service/fraud-detection-service
-./mvnw spring-boot:run
+# Terminal 2: Transaction Service (:8082)
+cd transaction-service/transaction-service && ./mvnw spring-boot:run
 
-# 4. Start Notification Service (Port 8085)
-cd notification-service/notification-service
-./mvnw spring-boot:run
+# Terminal 3: Payment Service (:8083)
+cd payment-service/payment-service && ./mvnw spring-boot:run
 
-# 5. Start Payment Service (Port 8083)
-cd payment-service/payment-service
-./mvnw spring-boot:run
+# Terminal 4: Fraud Detection Service (:8084)
+cd fraud-detection-service/fraud-detection-service && ./mvnw spring-boot:run
 
-# 6. Start API Gateway (Port 8080)
-cd api-gateway/api-gateway
-./mvnw spring-boot:run
+# Terminal 5: Notification Service (:8085)
+cd notification-service/notification-service && ./mvnw spring-boot:run
+
+# Terminal 6: API Gateway (:8080)
+cd api-gateway/api-gateway && ./mvnw spring-boot:run
 ```
 
 ---
 
-## 📡 API Documentation & Sample Requests
+## API Reference
 
-All requests should be routed through the **API Gateway** (`http://localhost:8080`).
+All client traffic enters through the **API Gateway** at `http://localhost:8080`.
 
-### 1. Create a New Bank Account
+| Service | Method | Endpoint | Description |
+| :--- | :---: | :--- | :--- |
+| **Account** | `POST` | `/api/v1/accounts/create` | Create account (generates 12-digit number & limits) |
+| **Account** | `GET` | `/api/v1/accounts/{accountNumber}` | Fetch account profile & status |
+| **Account** | `GET` | `/api/v1/accounts/{accountNumber}/balance` | Query current liquid balance |
+| **Account** | `PUT` | `/api/v1/accounts/{accountNumber}/block` | Freeze account (`BLOCKED`) |
+| **Transaction** | `POST` | `/api/v1/transactions/transfer` | Initiate SAGA fund transfer |
+| **Transaction** | `GET` | `/api/v1/transactions/{transactionId}` | Get transaction status & failure reason |
+| **Transaction** | `GET` | `/api/v1/transactions/account/{accountNumber}` | Retrieve sender transaction history |
+| **Transaction** | `POST` | `/api/v1/transactions/{transactionId}/verify?otp=...` | Verify 2FA OTP for flagged transfer |
+| **Payment** | `POST` | `/api/v1/payments/create-order` | Create Razorpay checkout order |
+| **Payment** | `POST` | `/api/v1/payments/webhook` | Ingest Razorpay `payment.captured` / `failed` webhook |
+
+<details>
+<summary><strong>Sample cURL Walkthrough (Create Account → Transfer → Verify OTP)</strong></summary>
+
 ```bash
+# 1. Create Sender & Receiver Accounts
 curl -X POST http://localhost:8080/api/v1/accounts/create \
   -H "Content-Type: application/json" \
   -d '{
     "accountHolderName": "Alex Morgan",
-    "email": "alex.morgan@example.com",
+    "email": "alex@example.com",
     "phone": "+1234567890",
     "accountType": "SAVINGS",
     "initialDeposit": 50000.00
   }'
-```
 
-### 2. Check Account Balance
-```bash
-curl -X GET http://localhost:8080/api/v1/accounts/{accountNumber}/balance
-```
-
-### 3. Initiate Peer-to-Peer Transfer (SAGA Flow)
-```bash
+# 2. Initiate Fund Transfer
 curl -X POST http://localhost:8080/api/v1/transactions/transfer \
   -H "Content-Type: application/json" \
   -d '{
     "senderAccountNumber": "000184920491",
     "receiverAccountNumber": "000839201948",
     "amount": 2500.00,
-    "description": "Invoice payment"
+    "email": "alex@example.com",
+    "description": "Invoice settlement"
   }'
-```
 
-### 4. Verify OTP (For Flagged Transactions)
-```bash
+# 3. Verify OTP (if flagged by Fraud Detection Service)
 curl -X POST "http://localhost:8080/api/v1/transactions/{transactionId}/verify?otp=481920"
 ```
 
-### 5. Create Razorpay Payment Order
-```bash
-curl -X POST http://localhost:8080/api/v1/payments/create-order \
-  -H "Content-Type: application/json" \
-  -d '{
-    "accountNumber": "000184920491",
-    "amount": 1000.00,
-    "description": "Wallet top-up"
-  }'
-```
+</details>
+
+---
+
+## Architecture Decks & Deep-Dive Notes
+
+Full system design walkthroughs, presentation decks, and Figma-ready vector diagrams are organized in [`interview-notes/`](interview-notes/):
+
+- [`interview-notes/Banking_System_Architecture_and_Flows.pptx`](interview-notes/Banking_System_Architecture_and_Flows.pptx) — 8-slide architecture & flow presentation deck
+- [`interview-notes/diagrams/system_architecture_diagram.svg`](interview-notes/diagrams/system_architecture_diagram.svg) — Figma-editable system topology diagram
+- [`interview-notes/diagrams/complete_transaction_flow.svg`](interview-notes/diagrams/complete_transaction_flow.svg) — Figma-editable end-to-end sequence flow
+- [`interview-notes/diagrams/interactive_architecture_viewer.html`](interview-notes/diagrams/interactive_architecture_viewer.html) — Interactive browser-based architecture explorer
+- [`interview-notes/01_SERVICES_ARCHITECTURE.md`](interview-notes/01_SERVICES_ARCHITECTURE.md) — Detailed microservice breakdown
+- [`interview-notes/02_END_TO_END_FLOWS_WITH_DIAGRAMS.md`](interview-notes/02_END_TO_END_FLOWS_WITH_DIAGRAMS.md) — Sequence & state machine diagrams
+- [`interview-notes/03_KAFKA_AND_REDIS_DEEP_DIVE.md`](interview-notes/03_KAFKA_AND_REDIS_DEEP_DIVE.md) — Kafka topics & Redis state engine deep dive
+- [`interview-notes/04_SAGA_TRANSACTIONS_AND_RESILIENCY.md`](interview-notes/04_SAGA_TRANSACTIONS_AND_RESILIENCY.md) — SAGA pattern, compensations & idempotency
+- [`interview-notes/05_INTERVIEW_QUESTIONS_AND_ANSWERS.md`](interview-notes/05_INTERVIEW_QUESTIONS_AND_ANSWERS.md) — Architecture Q&A & scalability notes
