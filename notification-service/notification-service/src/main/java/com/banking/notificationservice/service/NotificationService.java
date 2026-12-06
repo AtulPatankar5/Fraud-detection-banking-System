@@ -71,10 +71,14 @@ public class NotificationService {
     }
 
     // 2. Transaction completed notification
-    @KafkaListener(topics = "transaction.completed")
+    @KafkaListener(topics = "transaction.completed", concurrency = "3")
     public void consumeTransactionCompleted(
             @Payload Map<String, Object> payload) {
-
+        log.info("Processing transaction event | Thread: {} | TransactionId: {}",
+                Thread.currentThread().getName(),
+                payload.get("transactionId"));
+        log.info("Transaction completed event received by thread: {}",
+                Thread.currentThread().getName());
         String senderAccount = getValue(payload, "senderAccountNumber");
 
         if (senderAccount == null || senderAccount.isBlank()) {

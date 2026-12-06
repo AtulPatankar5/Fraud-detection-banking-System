@@ -41,13 +41,17 @@ public class TransactionController {
                 transactionService.getTransaction(transactionId)));
     }
 
-    @GetMapping("/account/{accountNumber}")
+       @GetMapping("/account/{accountNumber}/history")
     public ResponseEntity<ApiResponse<List<TransactionResponse>>> getTransactionHistory(
-            @PathVariable @NotBlank String accountNumber) {
-        return ResponseEntity.ok(ApiResponse.success("Transaction history retrieved successfully",
-                transactionService.getTransactionHistory(accountNumber)));
-    }
+            @PathVariable String accountNumber) {
 
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Transaction history fetched successfully",
+                        transactionService.getTransactionHistory(accountNumber)
+                )
+        );
+    }
 
     @PostMapping("/{transactionId}/verify")
     public ResponseEntity<ApiResponse<TransactionResponse>> verifyOTP(

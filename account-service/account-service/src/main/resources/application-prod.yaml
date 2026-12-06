@@ -8,3 +8,8 @@ spring:
 
   kafka:
     bootstrap-servers: kafka:29092
+services:
+  transaction:
+    url: http://transaction-service:8082
+  notification:
+    url: http://notification-service:8085

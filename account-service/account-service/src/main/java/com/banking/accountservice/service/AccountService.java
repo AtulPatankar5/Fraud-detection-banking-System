@@ -1,20 +1,27 @@
 package com.banking.accountservice.service;
 
-import com.banking.accountservice.dto.AccountResponse;
-import com.banking.accountservice.dto.CreateAccountRequest;
+import com.banking.accountservice.client.NotificationServiceClient;
+import com.banking.accountservice.client.TransactionServiceClient;
+import com.banking.accountservice.dto.*;
 import com.banking.accountservice.entity.Account;
 import com.banking.accountservice.entity.AccountStatus;
 import com.banking.accountservice.entity.AccountType;
 import com.banking.accountservice.exception.customExceptions.*;
 import com.banking.accountservice.repository.AccountProcessedEventRepository;
 import com.banking.accountservice.repository.AccountRepository;
+import com.banking.accountservice.response.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.Executor;
 
 @Service
 @Slf4j
@@ -26,6 +33,13 @@ public class AccountService {
     private final AccountProcessedEventRepository processedEventRepository;
 
     private static SecureRandom random = new SecureRandom();
+
+    private final NotificationServiceClient notificationServiceClient;
+
+    private final TransactionServiceClient transactionServiceClient;
+
+    @Qualifier("dashboardExecutor")
+    private final Executor dashboardExecutor;
 
     @Transactional
     public AccountResponse createAccount(CreateAccountRequest request) {
@@ -171,7 +185,7 @@ public class AccountService {
 
 
     @Transactional
-    public void creditBalanceForEvent( String transactionId, String eventId, String accountNumber, BigDecimal amount) {
+    public void creditBalanceForEvent(String transactionId, String eventId, String accountNumber, BigDecimal amount) {
 
         if (transactionId == null || transactionId.isBlank()) {
             throw new IllegalArgumentException("Transaction ID cannot be empty");
@@ -214,5 +228,121 @@ public class AccountService {
         return accountRepository.findByAccountNumberForUpdate(accountNumber)
                 .orElseThrow(() -> new AccountNotFoundException(
                         "Account not found with account number: " + accountNumber));
+    }
+
+    public AccountDashboardResponse getDashboardSummary() {
+
+        log.info("Starting dashboard queries on thread: {}",
+                Thread.currentThread().getName());
+        CompletableFuture<Long> totalAccountsFuture =
+                CompletableFuture.supplyAsync(() -> {
+                    log.info("Total accounts query running on thread: {}",
+                            Thread.currentThread().getName());
+
+                    return accountRepository.count();
+                }, dashboardExecutor).exceptionally(exception -> {
+                    log.error("Failed to fetch total accounts", exception);
+                    throw new CompletionException("Unable to fetch total accounts", exception);
+                });
+
+
+        CompletableFuture<Long> activeAccountsFuture =
+                CompletableFuture.supplyAsync(() -> {
+                    log.info("Active accounts query running on thread: {}",
+                            Thread.currentThread().getName());
+
+                    return accountRepository.countByAccountStatus(AccountStatus.ACTIVE);
+                }, dashboardExecutor).exceptionally(exception -> {
+                    log.error("Failed to fetch active accounts", exception);
+                    throw new CompletionException("Unable to fetch active accounts", exception);
+                });
+
+
+        CompletableFuture<BigDecimal> totalBalanceFuture =
+                CompletableFuture.supplyAsync(() -> {
+                    log.info("Total balance query running on thread: {}",
+                            Thread.currentThread().getName());
+
+                    return accountRepository.getTotalBalance();
+                }, dashboardExecutor).exceptionally(exception -> {
+                    log.error("Failed to fetch total balance", exception);
+                    throw new CompletionException("Unable to fetch total balance", exception);
+                });
+
+        // Wait until all three queries complete
+        CompletableFuture.allOf(
+                totalAccountsFuture,
+                activeAccountsFuture,
+                totalBalanceFuture
+        ).join();
+
+        // Collect the results
+        return AccountDashboardResponse.builder()
+                .totalAccounts(totalAccountsFuture.join())
+                .activeAccounts(activeAccountsFuture.join())
+                .totalBalance(totalBalanceFuture.join())
+                .build();
+    }
+
+
+    public AccountTransactionDashboardResponse getAccountTransactionDashboard(
+            String accountNumber) {
+
+        CompletableFuture<AccountResponse> accountFuture =
+                CompletableFuture.supplyAsync(
+                        () -> getAccountByAccountNumber(accountNumber),
+                        dashboardExecutor
+                );
+
+        CompletableFuture<List<TransactionHistoryResponse>> transactionsFuture =
+                CompletableFuture.supplyAsync(() -> {
+
+                    ApiResponse<List<TransactionHistoryResponse>> response =
+                            transactionServiceClient.getTransactionHistory(accountNumber);
+
+                    if (response == null || !response.success()) {
+                        throw new RuntimeException("Unable to fetch transaction history");
+                    }
+
+                    return response.data();
+
+                }, dashboardExecutor);
+
+        return accountFuture.thenCombine(
+                transactionsFuture,
+                (account, transactions) ->
+                        AccountTransactionDashboardResponse.builder()
+                                .account(account)
+                                .transactions(transactions)
+                                .build()
+        ).join();
+    }
+
+    public AccountNotificationDashboardResponse getAccountNotificationDashboard(
+            String accountNumber) {
+
+        return CompletableFuture
+                .supplyAsync(
+                        () -> getAccountByAccountNumber(accountNumber),
+                        dashboardExecutor
+                )
+                .thenCompose(account -> {
+
+                    log.info("Account fetched on thread: {}",
+                            Thread.currentThread().getName());
+
+                    String email = account.getEmail();
+
+                    return CompletableFuture.supplyAsync(
+                            () -> notificationServiceClient.getPreferences(email),
+                            dashboardExecutor
+                    ).thenApply(preferences ->
+                            AccountNotificationDashboardResponse.builder()
+                                    .account(account)
+                                    .notificationPreferences(preferences)
+                                    .build()
+                    );
+                })
+                .join();
     }
 }

@@ -1,7 +1,6 @@
 package com.banking.accountservice.controller;
 
-import com.banking.accountservice.dto.AccountResponse;
-import com.banking.accountservice.dto.CreateAccountRequest;
+import com.banking.accountservice.dto.*;
 import com.banking.accountservice.response.ApiResponse;
 import com.banking.accountservice.service.AccountService;
 import jakarta.validation.Valid;
@@ -96,6 +95,42 @@ public class AccountController {
                 ApiResponse.success(
                         "Amount credited Successfully",
                         null
+                )
+        );
+    }
+
+    @GetMapping("/dashboard/summary")
+    public ResponseEntity<ApiResponse<AccountDashboardResponse>> getDashboardSummary() {
+
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Dashboard summary fetched successfully",
+                        accountService.getDashboardSummary()
+                )
+        );
+    }
+
+    @GetMapping("/{accountNumber}/dashboard")
+    public ResponseEntity<ApiResponse<AccountTransactionDashboardResponse>>
+    getAccountTransactionDashboard(@PathVariable String accountNumber) {
+
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Account dashboard fetched successfully",
+                        accountService.getAccountTransactionDashboard(accountNumber)
+                )
+        );
+    }
+
+
+    @GetMapping("/{accountNumber}/notification-dashboard")
+    public ResponseEntity<ApiResponse<AccountNotificationDashboardResponse>>
+    getAccountNotificationDashboard(@PathVariable String accountNumber) {
+
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Account notification dashboard fetched successfully",
+                        accountService.getAccountNotificationDashboard(accountNumber)
                 )
         );
     }
