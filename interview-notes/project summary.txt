@@ -1,0 +1,37 @@
+I have developed a **Distributed Banking and Real-Time Fraud Detection Platform** using Java, Spring Boot and Microservices Architecture.
+
+The platform consists of seven independent microservices responsible for authentication, account management, transaction processing, fraud detection, payments, notifications and API gateway management.
+
+The primary objective was to build a secure and scalable banking system that supports real-time transactions, fraud detection and reliable communication between distributed services.
+
+For inter-service communication, I implemented both synchronous communication using OpenFeign and asynchronous, event-driven communication using Apache Kafka.
+
+One of the key architectural challenges was maintaining transaction consistency across multiple services. To address this, I implemented the **Saga Pattern, Transactional Outbox Pattern, idempotency mechanisms and compensating transactions** instead of relying on distributed database transactions.
+
+For security, I implemented JWT-based authentication, refresh token rotation, Redis-based token revocation, API rate limiting, HMAC-based payload integrity verification and replay attack prevention.
+
+I also integrated Redis for caching and real-time fraud detection, Razorpay for payment processing, and Docker Compose for containerized deployment.
+
+Overall, the focus was on building a system that is secure, fault-tolerant, scalable and capable of handling distributed financial transactions reliably.
+
+
+
+Category	Technologies
+Programming	Java 21, Java 17 (Payment Service)
+Backend		Spring Boot 4.0, Spring MVC
+Microservices	Spring Cloud, Spring Cloud Gateway
+Security	Spring Security 7, JWT, OAuth2 Resource Server, BCrypt, HMAC-SHA256
+Database	MySQL 8, Spring Data JPA, Hibernate
+Caching		Redis
+Messaging	Apache Kafka, Zookeeper
+Communication	REST APIs, OpenFeign
+Concurrency	CompletableFuture, @Async, ExecutorService
+Architecture	Saga Pattern, Transactional Outbox, Database per Service
+Payment		Razorpay Java SDK, Webhooks
+Validation	Jakarta Bean Validation
+Email		JavaMailSender, SMTP
+Containerization	Docker, Docker Compose
+Monitoring	Spring Boot Actuator
+Build		Maven, Maven Wrapper
+Utilities	Lombok, Jackson
+

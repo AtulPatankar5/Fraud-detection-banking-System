@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Distributed Banking & Fraud Detection Platform - Interview Guide</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 10mm 12mm 10mm 12mm;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      font-size: 9.6pt;
+      line-height: 1.38;
+    }
+    .page-break { page-break-before: always; break-before: page; }
+    .avoid-break { page-break-inside: avoid; break-inside: avoid; }
+
+    /* Header Banner */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .hero .kicker {
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .hero h1 {
+      font-size: 18pt;
+      font-weight: 800;
+      line-height: 1.18;
+      margin-bottom: 6px;
+    }
+    .hero p {
+      font-size: 9pt;
+      color: #cbd5e1;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 9px;
+    }
+    .pill {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(56,189,248,0.4);
+      color: #e0f2fe;
+      font-size: 7.6pt;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    h2 {
+      font-size: 12.5pt;
+      font-weight: 800;
+      color: #0f172a;
+      border-left: 4px solid #2563eb;
+      padding-left: 9px;
+      margin: 10px 0 8px 0;
+    }
+    h3 {
+      font-size: 10.2pt;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 3px;
+    }
+
+    .pitch-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-left: 4px solid #0284c7;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 9pt;
+    }
+    .pitch-box strong { color: #0369a1; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 8.3pt;
+    }
+    th {
+      background: #0f172a;
+      color: #ffffff;
+      text-align: left;
+      padding: 5.5px 7px;
+      font-weight: 700;
+    }
+    td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 4.5px 7px;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 7.9pt;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.5px 3.5px;
+      border-radius: 3px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #ffffff;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .card-accent-blue { border-top: 3px solid #2563eb; }
+    .card-accent-indigo { border-top: 3px solid #4f46e5; }
+    .card-accent-cyan { border-top: 3px solid #0891b2; }
+    .card-accent-amber { border-top: 3px solid #d97706; }
+    .card-accent-green { border-top: 3px solid #059669; }
+    .card-accent-pink { border-top: 3px solid #db2777; }
+    .card-accent-red { border-top: 3px solid #dc2626; }
+
+    .card-meta {
+      font-size: 7.6pt;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    ul { padding-left: 14px; font-size: 8.3pt; }
+    li { margin-bottom: 2px; }
+
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px;
+      background: #ffffff;
+      margin-bottom: 10px;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .diagram-caption {
+      font-size: 8pt;
+      color: #475569;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .qa-item {
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #0f172a;
+      border-radius: 6px;
+      padding: 7px 10px;
+      margin-bottom: 7px;
+      background: #f8fafc;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .qa-q {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 9pt;
+      margin-bottom: 2px;
+    }
+    .qa-a {
+      font-size: 8.4pt;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1: EXECUTIVE SUMMARY & TECH STACK ==================== -->
+  <div class="hero">
+    <div class="kicker">System Design &amp; Technical Interview Documentation (6+ YOE)</div>
+    <h1>Distributed Banking &amp; Real-Time Fraud Detection Platform</h1>
+    <p>7 Event-Driven Microservices • Zero-Trust Gateway • Hybrid SAGA + Transactional Outbox • Sub-Millisecond Redis Fraud Engine • Razorpay HMAC Webhooks</p>
+    <div class="pill-row">
+      <span class="pill">Java 21 / 17</span>
+      <span class="pill">Spring Boot 4.0.0</span>
+      <span class="pill">Spring Cloud 2025.1.4</span>
+      <span class="pill">WebFlux Gateway</span>
+      <span class="pill">Apache Kafka 7.4.0</span>
+      <span class="pill">Redis 7-Alpine</span>
+      <span class="pill">MySQL 8.0 (5 DBs)</span>
+      <span class="pill">Razorpay SDK 1.4.10</span>
+      <span class="pill">Docker Compose</span>
+    </div>
+  </div>
+
+  <div class="pitch-box">
+    <strong>2-Minute Interview Elevator Pitch:</strong>
+    "I architected a 7-microservice, event-driven Banking &amp; Real-Time Fraud Detection platform using Java 21, Spring Boot 4, Spring Cloud Gateway, Kafka, Redis, and MySQL.
+    At the edge, a reactive WebFlux Gateway enforces zero-trust security—HS256 JWT validation with a Redis denylist for instant logout revocation, HMAC-SHA256 payload integrity with a 600s Redis nonce store against replay attacks, and IP token-bucket rate limiting—backed by an Auth Service with refresh-token rotation and family-wide theft revocation.
+    For transfers, I used a Hybrid SAGA without 2PC locks: Transaction Service reserves sender liquidity via OpenFeign under MySQL <code>PESSIMISTIC_WRITE</code> row locks, then commits state and events atomically via the Transactional Outbox Pattern. Fraud Detection evaluates Kafka events in sub-milliseconds using Redis velocity windows, 5x moving averages, and balance ratios. Clean transfers settle idempotently and send real SMTP emails via Notification Service (with SHA-256 DB idempotency and DLTs); suspicious ones trigger constant-time verified OTPs, automated SAGA refunds, and account blocks. Payment Service adds Razorpay order creation, HMAC-verified webhooks, <code>REQUIRES_NEW</code> retries, and its own transactional outbox."
+  </div>
+
+  <h2>Complete Technology Inventory</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 22%;">Layer / Category</th>
+        <th style="width: 30%;">Technology / Dependency</th>
+        <th style="width: 15%;">Version</th>
+        <th style="width: 33%;">Exact Role in Project</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Runtime &amp; Core</strong></td>
+        <td>Java (OpenJDK), Spring Boot Parent</td>
+        <td>Java 21 / 17, Boot <code>4.0.0</code></td>
+        <td>Core microservices runtime, DI, <code>@Scheduled</code>, <code>@Async</code></td>
+      </tr>
+      <tr>
+        <td><strong>Edge Gateway</strong></td>
+        <td><code>spring-cloud-starter-gateway-server-webflux</code></td>
+        <td>Cloud <code>2025.1.4</code></td>
+        <td>Non-blocking Netty proxy, dynamic <code>dev</code>/<code>prod</code> routes</td>
+      </tr>
+      <tr>
+        <td><strong>Auth &amp; Cryptography</strong></td>
+        <td>Spring Security, OAuth2 Resource Server, <code>oauth2-jose</code></td>
+        <td>Boot <code>4.0.0</code></td>
+        <td>HS256 JWTs, BCrypt, HMAC-SHA256 integrity, <code>MessageDigest.isEqual</code></td>
+      </tr>
+      <tr>
+        <td><strong>Sync Service RPC</strong></td>
+        <td><code>spring-cloud-starter-openfeign</code></td>
+        <td><code>2025.1.4</code> / <code>2025.1.0</code></td>
+        <td>Account deduct/credit, balance check, email lookup, dashboards</td>
+      </tr>
+      <tr>
+        <td><strong>Event Streaming</strong></td>
+        <td>Apache Kafka + Zookeeper + <code>spring-boot-starter-kafka</code></td>
+        <td>Confluent <code>7.4.0</code></td>
+        <td>9 core topics + exponential backoff retries + <code>.DLT</code> / <code>-dlt</code></td>
+      </tr>
+      <tr>
+        <td><strong>In-Memory Engine</strong></td>
+        <td>Redis (<code>data-redis</code> &amp; <code>data-redis-reactive</code>)</td>
+        <td><code>redis:7-alpine</code></td>
+        <td>Rate limits, JWT denylist, nonces, fraud velocity/avg, OTPs</td>
+      </tr>
+      <tr>
+        <td><strong>Persistence</strong></td>
+        <td>MySQL 8.0 + Spring Data JPA / Hibernate</td>
+        <td>MySQL <code>8.0</code></td>
+        <td>5 isolated DBs, <code>PESSIMISTIC_WRITE</code> locks, Outbox &amp; Idempotency</td>
+      </tr>
+      <tr>
+        <td><strong>Payments &amp; Email</strong></td>
+        <td>Razorpay Java SDK + <code>spring-boot-starter-mail</code></td>
+        <td>SDK <code>1.4.10</code></td>
+        <td>Payment orders, HMAC webhook check, Gmail SMTP alerts</td>
+      </tr>
+      <tr>
+        <td><strong>Ops &amp; Containers</strong></td>
+        <td>Actuator, Validation, Jackson, Lombok, Docker Compose</td>
+        <td>Compose <code>3.8</code></td>
+        <td>Healthchecks, DTO validation, <code>banking-network</code> deployment</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== PAGE 2: SYSTEM ARCHITECTURE DIAGRAM ==================== -->
+  <div class="page-break"></div>
+  <h2>System Architecture &amp; Microservices Topology</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 960 470" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: Segoe UI, Arial, sans-serif;">
+      <defs>
+        <marker id="mBlue" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#2563eb"/></marker>
+        <marker id="mOrange" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#ea580c"/></marker>
+        <marker id="mRed" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#dc2626"/></marker>
+        <marker id="mGreen" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#059669"/></marker>
+      </defs>
+
+      <!-- Background zones -->
+      <rect x="8" y="8" width="944" height="454" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+      <rect x="175" y="18" width="230" height="205" rx="8" fill="#eef2ff" stroke="#c7d2fe"/>
+      <text x="290" y="34" font-size="9.5" font-weight="700" fill="#4338ca" text-anchor="middle">EDGE &amp; ZERO-TRUST IDENTITY</text>
+
+      <rect x="425" y="18" width="515" height="205" rx="8" fill="#f0f9ff" stroke="#bae6fd"/>
+      <text x="682" y="34" font-size="9.5" font-weight="700" fill="#0369a1" text-anchor="middle">CORE BANKING &amp; PAYMENT SERVICES</text>
+
+      <!-- Client -->
+      <rect x="20" y="75" width="125" height="80" rx="8" fill="#0f172a"/>
+      <text x="82" y="106" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Client Apps</text>
+      <text x="82" y="122" font-size="8.5" fill="#94a3b8" text-anchor="middle">React / Postman</text>
+      <text x="82" y="136" font-size="8" fill="#38bdf8" text-anchor="middle">JWT + HMAC Headers</text>
+
+      <!-- API Gateway -->
+      <rect x="190" y="45" width="200" height="82" rx="8" fill="#ffffff" stroke="#4f46e5" stroke-width="1.8"/>
+      <rect x="190" y="45" width="200" height="22" rx="8" fill="#4f46e5"/>
+      <text x="290" y="60" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">API Gateway (:8080)</text>
+      <text x="200" y="80" font-size="8.2" fill="#1e293b">• WebFlux Proxy &amp; IP Rate Limiter</text>
+      <text x="200" y="93" font-size="8.2" fill="#1e293b">• JWT + Redis Denylist Check</text>
+      <text x="200" y="106" font-size="8.2" fill="#1e293b">• PayloadIntegrityFilter (HMAC+Nonce)</text>
+
+      <!-- Auth Service -->
+      <rect x="190" y="140" width="200" height="72" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+      <rect x="190" y="140" width="200" height="20" rx="8" fill="#6366f1"/>
+      <text x="290" y="154" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="middle">Auth Service (:8086)</text>
+      <text x="200" y="173" font-size="8" fill="#1e293b">• BCrypt + HS256 JWT (15m, jti)</text>
+      <text x="200" y="185" font-size="8" fill="#1e293b">• Refresh Token Rotation + Reuse Check</text>
+      <text x="200" y="197" font-size="8" fill="#0369a1">DB: e_auth_service_db | Redis Denylist</text>
+
+      <!-- Transaction Service -->
+      <rect x="440" y="45" width="160" height="167" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+      <rect x="440" y="45" width="160" height="22" rx="8" fill="#2563eb"/>
+      <text x="520" y="60" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">Transaction Svc (:8082)</text>
+      <text x="448" y="82" font-size="8" fill="#1e293b">• Hybrid SAGA Coordinator</text>
+      <text x="448" y="95" font-size="8" fill="#1e293b">• Transactional Outbox (5s)</text>
+      <text x="448" y="108" font-size="8" fill="#1e293b">• OtpService (SecureRandom)</text>
+      <text x="448" y="121" font-size="8" fill="#1e293b">• Max 5 Attempts, 60s Cooldown</text>
+      <text x="448" y="134" font-size="8" fill="#1e293b">• SAGA Compensating Refund</text>
+      <text x="448" y="147" font-size="8" fill="#1e293b">• Atomic Status Updates</text>
+      <rect x="448" y="182" width="144" height="20" rx="4" fill="#dbeafe"/>
+      <text x="520" y="195" font-size="7.8" font-weight="700" fill="#1e40af" text-anchor="middle">DB: b_transaction_service_db</text>
+
+      <!-- Account Service -->
+      <rect x="612" y="45" width="160" height="167" rx="8" fill="#ffffff" stroke="#0891b2" stroke-width="1.8"/>
+      <rect x="612" y="45" width="160" height="22" rx="8" fill="#0891b2"/>
+      <text x="692" y="60" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">Account Svc (:8081)</text>
+      <text x="620" y="82" font-size="8" fill="#1e293b">• 12-Digit SecureRandom ID</text>
+      <text x="620" y="95" font-size="8" fill="#1e293b">• PESSIMISTIC_WRITE Lock</text>
+      <text x="620" y="108" font-size="8" fill="#1e293b">• AccountProcessedEvent</text>
+      <text x="620" y="121" font-size="8" fill="#1e293b">• Parallel Dashboards (CF)</text>
+      <text x="620" y="134" font-size="8" fill="#1e293b">• @Async CSV Report Worker</text>
+      <text x="620" y="147" font-size="8" fill="#1e293b">• Safe Path Download</text>
+      <rect x="620" y="182" width="144" height="20" rx="4" fill="#cffafe"/>
+      <text x="692" y="195" font-size="7.8" font-weight="700" fill="#155e75" text-anchor="middle">DB: a_account_service_db</text>
+
+      <!-- Payment Service -->
+      <rect x="784" y="45" width="146" height="167" rx="8" fill="#ffffff" stroke="#db2777" stroke-width="1.8"/>
+      <rect x="784" y="45" width="146" height="22" rx="8" fill="#db2777"/>
+      <text x="857" y="60" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">Payment Svc (:8083)</text>
+      <text x="792" y="82" font-size="8" fill="#1e293b">• Razorpay Java SDK 1.4.10</text>
+      <text x="792" y="95" font-size="8" fill="#1e293b">• Raw-Byte HMAC Webhook</text>
+      <text x="792" y="108" font-size="8" fill="#1e293b">• Event ID Deduplication</text>
+      <text x="792" y="121" font-size="8" fill="#1e293b">• REQUIRES_NEW Retries (5x)</text>
+      <text x="792" y="134" font-size="8" fill="#1e293b">• OutboxEvent Publisher</text>
+      <rect x="792" y="182" width="130" height="20" rx="4" fill="#fce7f3"/>
+      <text x="857" y="195" font-size="7.8" font-weight="700" fill="#9d174d" text-anchor="middle">DB: c_payment_service_db</text>
+
+      <!-- Kafka Bus -->
+      <rect x="20" y="250" width="920" height="68" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+      <rect x="20" y="250" width="920" height="22" rx="8" fill="#ea580c"/>
+      <text x="480" y="265" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">Apache Kafka Event Backbone (:9092 • Confluent 7.4.0 • Zookeeper :2181)</text>
+      <text x="480" y="287" font-size="8.3" font-weight="700" fill="#9a3412" text-anchor="middle">transaction.initiated  |  fraud.check.clean  |  verification.required  |  transaction.otp.generated  |  transaction.completed</text>
+      <text x="480" y="303" font-size="8.3" font-weight="700" fill="#c2410c" text-anchor="middle">fraud.detected  |  transaction.refunded  |  payment.completed  |  payment.failed  |  Dead Letter Topics (.DLT / -dlt)</text>
+
+      <!-- Bottom Row: Redis, Fraud, Notification -->
+      <!-- Redis -->
+      <rect x="20" y="342" width="280" height="108" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+      <rect x="20" y="342" width="280" height="22" rx="8" fill="#dc2626"/>
+      <text x="160" y="357" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">Redis 7-Alpine (:6379 • AOF)</text>
+      <text x="30" y="378" font-size="8.1" fill="#1e293b">1. Gateway IP Rate Limiter (Lua Token Bucket)</text>
+      <text x="30" y="391" font-size="8.1" fill="#1e293b">2. jwt:denylist:{jti} (Logout Revocation)</text>
+      <text x="30" y="404" font-size="8.1" fill="#1e293b">3. payload:nonce:{client}:{nonce} (600s Replay)</text>
+      <text x="30" y="417" font-size="8.1" fill="#1e293b">4. fraud:velocity:{acc} (60s) &amp; avg_amount:{acc}</text>
+      <text x="30" y="430" font-size="8.1" fill="#1e293b">5. verification:otp* / attempts / cooldown (5m/60s)</text>
+
+      <!-- Fraud Detection Service -->
+      <rect x="320" y="342" width="300" height="108" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+      <rect x="320" y="342" width="300" height="22" rx="8" fill="#d97706"/>
+      <text x="470" y="357" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">Fraud Detection Service (:8084)</text>
+      <text x="330" y="378" font-size="8.2" fill="#1e293b">• Rule 1: Velocity (&gt; 5 txns in 60s window)</text>
+      <text x="330" y="392" font-size="8.2" fill="#1e293b">• Rule 2: Amount Spike (&gt; 5x Moving Avg)</text>
+      <text x="330" y="406" font-size="8.2" fill="#1e293b">• Rule 3: Balance Drain (&gt; 90% via Feign)</text>
+      <text x="330" y="420" font-size="8.2" fill="#92400e">• FraudKafkaConfig: 3x Exponential Backoff -&gt; .DLT</text>
+      <text x="330" y="434" font-size="8.2" fill="#1e293b">• Emits fraud.check.clean / verification.required</text>
+
+      <!-- Notification Service -->
+      <rect x="640" y="342" width="300" height="108" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+      <rect x="640" y="342" width="300" height="22" rx="8" fill="#059669"/>
+      <text x="790" y="357" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">Notification Service (:8085)</text>
+      <text x="650" y="378" font-size="8.2" fill="#1e293b">• Consumes 6 Topics (completed concurrency=3)</text>
+      <text x="650" y="392" font-size="8.2" fill="#1e293b">• SHA-256 DB Idempotency (ProcessedNotification)</text>
+      <text x="650" y="406" font-size="8.2" fill="#1e293b">• Real SMTP Emails via JavaMailSender</text>
+      <text x="650" y="420" font-size="8.2" fill="#065f46">• AckMode.RECORD + 3x Retry -&gt; -dlt + Reprocess API</text>
+      <text x="650" y="434" font-size="8.2" fill="#065f46">DB: d_notification_service_db</text>
+
+      <!-- Arrows -->
+      <path d="M 145 100 L 185 90" stroke="#2563eb" stroke-width="1.8" marker-end="url(#mBlue)"/>
+      <path d="M 390 85 L 435 85" stroke="#2563eb" stroke-width="1.8" marker-end="url(#mBlue)"/>
+      <path d="M 290 127 L 290 137" stroke="#2563eb" stroke-width="1.5" marker-end="url(#mBlue)"/>
+      <path d="M 600 95 L 608 95" stroke="#2563eb" stroke-width="1.8" marker-end="url(#mBlue)"/>
+      <path d="M 520 212 L 520 245" stroke="#ea580c" stroke-width="1.8" marker-end="url(#mOrange)"/>
+      <path d="M 692 248 L 692 216" stroke="#2563eb" stroke-width="1.8" marker-end="url(#mBlue)"/>
+      <path d="M 857 212 L 857 245" stroke="#ea580c" stroke-width="1.8" marker-end="url(#mOrange)"/>
+      <path d="M 470 318 L 470 338" stroke="#ea580c" stroke-width="1.8" marker-end="url(#mOrange)"/>
+      <path d="M 790 318 L 790 338" stroke="#059669" stroke-width="1.8" marker-end="url(#mGreen)"/>
+      <path d="M 320 396 L 304 396" stroke="#dc2626" stroke-width="1.8" marker-end="url(#mRed)"/>
+    </svg>
+    <div class="diagram-caption">Figure 1: Complete 7-Microservice Banking Architecture, Security Boundaries, Sync RPC, Kafka Bus &amp; Redis State</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Service</th>
+        <th>Port</th>
+        <th>MySQL Schema</th>
+        <th>Key Endpoints</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>api-gateway</code></td><td>8080</td><td>Stateless</td><td>Reverse proxy + HMAC + JWT Denylist + IP Rate Limiter</td></tr>
+      <tr><td><code>auth-service</code></td><td>8086</td><td><code>e_auth_service_db</code></td><td><code>POST /api/v1/auth/register</code>, <code>/login</code>, <code>/refresh</code>, <code>/logout</code></td></tr>
+      <tr><td><code>account-service</code></td><td>8081</td><td><code>a_account_service_db</code></td><td><code>/create</code>, <code>/{acc}/balance</code>, <code>/deduct</code>, <code>/credit</code>, <code>/dashboard*</code>, <code>/reports*</code></td></tr>
+      <tr><td><code>transaction-service</code></td><td>8082</td><td><code>b_transaction_service_db</code></td><td><code>/transfer</code>, <code>/{id}</code>, <code>/account/{acc}/history</code>, <code>/{id}/verify</code>, <code>/{id}/resend-otp</code></td></tr>
+      <tr><td><code>payment-service</code></td><td>8083</td><td><code>c_payment_service_db</code></td><td><code>POST /api/v1/payments/create-order</code>, <code>/webhook</code></td></tr>
+      <tr><td><code>fraud-detection-service</code></td><td>8084</td><td>Redis State Only</td><td>Event-driven (<code>transaction.initiated</code> -&gt; <code>fraud.check.clean</code> / <code>verification.required</code>)</td></tr>
+      <tr><td><code>notification-service</code></td><td>8085</td><td><code>d_notification_service_db</code></td><td><code>GET /preferences</code>, <code>POST /reprocess/payment-failed</code>, 6 Kafka listeners</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== PAGE 3: MODULE-BY-MODULE DEEP DIVE ==================== -->
+  <div class="page-break"></div>
+  <h2>Module-by-Module Engineering Summary</h2>
+
+  <div class="grid-2">
+    <div class="card card-accent-indigo">
+      <h3>1. API Gateway (<code>:8080</code>)</h3>
+      <div class="card-meta">Reactive WebFlux • Spring Security • OAuth2 Resource Server</div>
+      <ul>
+        <li><strong>Dual Profile Routing:</strong> Separate <code>dev</code> (localhost) and <code>prod</code> (Docker service DNS) route configs with per-IP <code>RedisRateLimiter</code> (<code>10/20</code> core, <code>5/10</code> payments).</li>
+        <li><strong>JWT + Redis Denylist:</strong> <code>NimbusReactiveJwtDecoder</code> validates HS256 signatures and queries <code>jwt:denylist:{jti}</code> in Redis to block logged-out tokens immediately.</li>
+        <li><strong>Zero-Trust <code>PayloadIntegrityFilter</code>:</strong> Global filter (order <code>-100</code>) validates <code>X-Client-Id</code>, <code>X-Timestamp</code> (300s tolerance), SHA-256 <code>X-Content-Hash</code> (&le;1MB), and HMAC <code>X-Signature</code>, storing <code>payload:nonce:{client}:{nonce}</code> atomically via Redis <code>setIfAbsent</code> (600s TTL).</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-indigo">
+      <h3>2. Auth Service (<code>:8086</code>)</h3>
+      <div class="card-meta">DB: e_auth_service_db • Redis • BCrypt • HS256 JWT</div>
+      <ul>
+        <li><strong>Identity Lifecycle:</strong> Normalizes emails, prevents duplicates, encodes passwords with BCrypt, and assigns <code>Role.USER</code>.</li>
+        <li><strong>JWT &amp; Refresh Token Rotation:</strong> Issues 15-minute HS256 JWTs (<code>jti</code>, <code>userId</code>, <code>role</code>) and 7-day refresh tokens stored as SHA-256 hashes with a shared <code>familyId</code>.</li>
+        <li><strong>Theft Detection &amp; Logout:</strong> Atomic <code>revokeToken()</code> detects replayed/concurrent refresh attempts and revokes the entire <code>familyId</code>. <code>/logout</code> caches remaining JWT TTL in Redis denylist and revokes the family.</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-cyan">
+      <h3>3. Account Service (<code>:8081</code>)</h3>
+      <div class="card-meta">DB: a_account_service_db • Pessimistic Locks • Async Pools</div>
+      <ul>
+        <li><strong>Concurrency Control:</strong> Uses <code>@Lock(LockModeType.PESSIMISTIC_WRITE)</code> (<code>SELECT ... FOR UPDATE</code>) on <code>debitBalance</code>, <code>creditBalance</code>, and <code>blockAccount</code>.</li>
+        <li><strong>Kafka Idempotency:</strong> Consumes <code>transaction.completed</code> via <code>AccountProcessedEventRepository.insertIfAbsent()</code> to guarantee single-credit execution; consumes <code>fraud.detected</code> to freeze accounts.</li>
+        <li><strong>Parallel Dashboards &amp; CSV Exports:</strong> Fans out <code>CompletableFuture</code> queries on <code>dashboardExecutor</code> (core=3) via Feign, and builds CSV reports on <code>@Async("reportTaskExecutor")</code> with path-normalized download validation.</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-blue">
+      <h3>4. Transaction Service (<code>:8082</code>)</h3>
+      <div class="card-meta">DB: b_transaction_service_db • SAGA • Transactional Outbox</div>
+      <ul>
+        <li><strong>Hybrid SAGA:</strong> Deducts sender synchronously via OpenFeign, saves <code>PROCESSING</code>, and writes <code>OutboxMessage</code> in one ACID transaction.</li>
+        <li><strong>Transactional Outbox:</strong> <code>OutboxPublisher</code> polls every 5s and blocks up to 10s for Kafka acknowledgement before marking <code>PUBLISHED</code>.</li>
+        <li><strong>Hardened OTP (<code>OtpService</code>):</strong> <code>SecureRandom</code> 6-digit OTPs, constant-time <code>MessageDigest.isEqual</code>, max 5 attempts before SAGA refund + <code>fraud.detected</code>, and 60s resend cooldown (max 3 in 30m).</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-amber">
+      <h3>5. Fraud Detection Service (<code>:8084</code>)</h3>
+      <div class="card-meta">Stateless • Redis State Engine • OpenFeign • Kafka .DLT</div>
+      <ul>
+        <li><strong>Rule 1 (Velocity):</strong> Atomic Redis <code>INCR</code> on <code>fraud:velocity:{acc}</code> with 60s TTL; flags &gt; 5 txns/min.</li>
+        <li><strong>Rule 2 (Amount Spike):</strong> Exponential moving average in <code>fraud.avg_amount:{acc}</code>; flags &gt; 5x baseline and updates <code>(avg + amt)/2</code> in <code>BigDecimal</code>.</li>
+        <li><strong>Rule 3 (Balance Drain):</strong> Feign <code>getBalance()</code> check; flags &gt; 90% balance drain.</li>
+        <li><strong>DLT Error Handler:</strong> 3 retries with exponential backoff (<code>1s -&gt; 2s -&gt; 4s</code>) publishing failures to <code>&lt;topic&gt;.DLT</code>.</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-pink">
+      <h3>6. Payment Service (<code>:8083</code>)</h3>
+      <div class="card-meta">DB: c_payment_service_db • Razorpay SDK 1.4.10 • Outbox</div>
+      <ul>
+        <li><strong>Order Creation:</strong> Converts <code>BigDecimal</code> to minor units (<code>* 100</code>) and creates Razorpay orders (<code>CREATED</code>).</li>
+        <li><strong>HMAC Webhook Security:</strong> Verifies raw HTTP body bytes against <code>X-Razorpay-Signature</code> using <code>HmacSHA256</code> and constant-time comparison before JSON parsing.</li>
+        <li><strong>Retry &amp; Outbox:</strong> Deduplicates via <code>x-razorpay-event-id</code>; <code>WebhookEventProcessor</code> polls every 5s with <code>REQUIRES_NEW</code> retry tracking (max 5 attempts) and writes <code>OutboxEvent</code> atomically.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card card-accent-green">
+    <h3>7. Notification Service (<code>:8085</code>) — DB: <code>d_notification_service_db</code> • <code>JavaMailSender</code> • SHA-256 Idempotency • <code>-dlt</code></h3>
+    <ul>
+      <li>Consumes <strong>6 Kafka topics</strong> (<code>transaction.completed</code> running with <code>concurrency = "3"</code>, <code>transaction.otp.generated</code>, <code>fraud.detected</code>, <code>transaction.refunded</code>, <code>payment.completed</code>, <code>payment.failed</code>).</li>
+      <li>Computes <code>SHA-256(eventId | type | account)</code> via <code>NotificationIdempotencyService</code>, claims in <code>ProcessedNotification</code>, fetches email via Feign, sends SMTP mail via <code>JavaMailSender</code>, and releases claim on failure.</li>
+      <li>Uses <code>AckMode.RECORD</code> with 3 exponential retries (<code>1s -&gt; 2s -&gt; 4s</code>) to <code>&lt;topic&gt;-dlt</code>, plus <code>POST /reprocess/payment-failed</code> and <code>GET /preferences</code>.</li>
+    </ul>
+  </div>
+
+  <!-- ==================== PAGE 4: END-TO-END FLOW DIAGRAM ==================== -->
+  <div class="page-break"></div>
+  <h2>End-to-End Transfer, Fraud, OTP &amp; SAGA Compensation Flow</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 960 540" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: Segoe UI, Arial, sans-serif;">
+      <defs>
+        <marker id="fBlue" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#2563eb"/></marker>
+        <marker id="fOrange" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#ea580c"/></marker>
+        <marker id="fGreen" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#059669"/></marker>
+        <marker id="fRed" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#dc2626"/></marker>
+      </defs>
+
+      <!-- Actor Headers -->
+      <g transform="translate(20, 12)">
+        <rect x="0" y="0" width="90" height="32" rx="6" fill="#0f172a"/><text x="45" y="20" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">Client</text>
+        <line x1="45" y1="32" x2="45" y2="515" stroke="#cbd5e1" stroke-dasharray="4,3"/>
+
+        <rect x="115" y="0" width="110" height="32" rx="6" fill="#4f46e5"/><text x="170" y="20" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">Gateway (:8080)</text>
+        <line x1="170" y1="32" x2="170" y2="515" stroke="#c7d2fe" stroke-dasharray="4,3"/>
+
+        <rect x="245" y="0" width="125" height="32" rx="6" fill="#2563eb"/><text x="307" y="20" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">Transaction (:8082)</text>
+        <line x1="307" y1="32" x2="307" y2="515" stroke="#bfdbfe" stroke-dasharray="4,3"/>
+
+        <rect x="390" y="0" width="115" height="32" rx="6" fill="#0891b2"/><text x="447" y="20" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">Account (:8081)</text>
+        <line x1="447" y1="32" x2="447" y2="515" stroke="#a5f3fc" stroke-dasharray="4,3"/>
+
+        <rect x="525" y="0" width="110" height="32" rx="6" fill="#ea580c"/><text x="580" y="20" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">Kafka (:9092)</text>
+        <line x1="580" y1="32" x2="580" y2="515" stroke="#fed7aa" stroke-dasharray="4,3"/>
+
+        <rect x="655" y="0" width="130" height="32" rx="6" fill="#d97706"/><text x="720" y="20" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">Fraud + Redis</text>
+        <line x1="720" y1="32" x2="720" y2="515" stroke="#fde68a" stroke-dasharray="4,3"/>
+
+        <rect x="805" y="0" width="115" height="32" rx="6" fill="#059669"/><text x="862" y="20" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">Notify (:8085)</text>
+        <line x1="862" y1="32" x2="862" y2="515" stroke="#a7f3d0" stroke-dasharray="4,3"/>
+      </g>
+
+      <!-- Steps 1-5 -->
+      <path d="M 65 72 L 185 72" stroke="#2563eb" stroke-width="1.8" marker-end="url(#fBlue)"/>
+      <text x="125" y="66" font-size="8.2" font-weight="700" fill="#1e293b" text-anchor="middle">1. POST /transfer</text>
+
+      <path d="M 190 95 L 322 95" stroke="#2563eb" stroke-width="1.8" marker-end="url(#fBlue)"/>
+      <text x="256" y="89" font-size="8" font-weight="700" fill="#4338ca" text-anchor="middle">2. HMAC + JWT + Rate OK</text>
+
+      <path d="M 327 122 L 462 122" stroke="#2563eb" stroke-width="1.8" marker-end="url(#fBlue)"/>
+      <text x="395" y="116" font-size="8" font-weight="700" fill="#0369a1" text-anchor="middle">3. Feign PUT /deduct (Lock)</text>
+
+      <path d="M 467 142 L 332 142" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#fBlue)"/>
+      <text x="395" y="153" font-size="7.6" fill="#475569" text-anchor="middle">200 OK -&gt; Save PROCESSING + Outbox</text>
+
+      <path d="M 327 175 L 595 175" stroke="#ea580c" stroke-width="1.8" marker-end="url(#fOrange)"/>
+      <text x="460" y="169" font-size="8" font-weight="700" fill="#c2410c" text-anchor="middle">4. OutboxPublisher (5s): 'transaction.initiated'</text>
+
+      <path d="M 600 198 L 735 198" stroke="#ea580c" stroke-width="1.8" marker-end="url(#fOrange)"/>
+      <text x="668" y="192" font-size="8" font-weight="700" fill="#b45309" text-anchor="middle">5. Consume &amp; Score</text>
+      <rect x="678" y="206" width="124" height="32" rx="4" fill="#fef3c7" stroke="#d97706"/>
+      <text x="740" y="220" font-size="7.5" font-weight="700" fill="#92400e" text-anchor="middle">Redis: Velocity(60s), 5x Avg</text>
+      <text x="740" y="232" font-size="7.5" fill="#92400e" text-anchor="middle">Feign: Balance (&gt;90%)</text>
+
+      <!-- Branch A: Clean -->
+      <rect x="20" y="250" width="920" height="18" rx="4" fill="#ecfdf5" stroke="#6ee7b7"/>
+      <text x="480" y="262" font-size="8.2" font-weight="700" fill="#065f46" text-anchor="middle">BRANCH A: CLEAN TRANSACTION (ALL CHECKS PASS)</text>
+
+      <path d="M 740 286 L 605 286" stroke="#059669" stroke-width="1.8" marker-end="url(#fGreen)"/>
+      <text x="672" y="280" font-size="8" font-weight="700" fill="#059669" text-anchor="middle">6A. 'fraud.check.clean'</text>
+
+      <path d="M 600 304 L 332 304" stroke="#059669" stroke-width="1.8" marker-end="url(#fGreen)"/>
+      <text x="466" y="298" font-size="7.8" font-weight="700" fill="#065f46" text-anchor="middle">Idempotent Check -&gt; COMPLETED + Outbox</text>
+
+      <path d="M 327 326 L 595 326" stroke="#ea580c" stroke-width="1.8" marker-end="url(#fOrange)"/>
+      <text x="460" y="320" font-size="8" font-weight="700" fill="#c2410c" text-anchor="middle">7A. Outbox: 'transaction.completed'</text>
+
+      <path d="M 595 344 L 472 344" stroke="#059669" stroke-width="1.6" marker-end="url(#fGreen)"/>
+      <text x="533" y="355" font-size="7.5" font-weight="700" fill="#0e7490" text-anchor="middle">Idempotent Credit</text>
+
+      <path d="M 600 344 L 877 344" stroke="#059669" stroke-width="1.6" marker-end="url(#fGreen)"/>
+      <text x="740" y="355" font-size="7.5" font-weight="700" fill="#065f46" text-anchor="middle">SHA-256 Claim -&gt; JavaMailSender Debit/Credit Emails</text>
+
+      <!-- Branch B: Suspicious -->
+      <rect x="20" y="370" width="920" height="18" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+      <text x="480" y="382" font-size="8.2" font-weight="700" fill="#991b1b" text-anchor="middle">BRANCH B: SUSPICIOUS TRANSACTION (OTP CHALLENGE &amp; SAGA COMPENSATION)</text>
+
+      <path d="M 740 406 L 605 406" stroke="#dc2626" stroke-width="1.8" marker-end="url(#fRed)"/>
+      <text x="672" y="400" font-size="8" font-weight="700" fill="#dc2626" text-anchor="middle">6B. 'verification.required'</text>
+
+      <path d="M 600 424 L 332 424" stroke="#dc2626" stroke-width="1.8" marker-end="url(#fRed)"/>
+      <text x="466" y="418" font-size="7.8" font-weight="700" fill="#991b1b" text-anchor="middle">Atomic SQL Update -&gt; Redis OTP (5m TTL)</text>
+
+      <path d="M 327 444 L 877 444" stroke="#ea580c" stroke-width="1.6" marker-end="url(#fOrange)"/>
+      <text x="602" y="438" font-size="7.8" font-weight="700" fill="#c2410c" text-anchor="middle">Kafka: 'transaction.otp.generated' -&gt; SMTP OTP Email</text>
+
+      <path d="M 65 468 L 322 468" stroke="#dc2626" stroke-width="1.8" marker-end="url(#fRed)"/>
+      <text x="193" y="462" font-size="7.8" font-weight="700" fill="#991b1b" text-anchor="middle">POST /verify?otp=... (Expired or 5 Wrong)</text>
+
+      <path d="M 327 490 L 462 490" stroke="#dc2626" stroke-width="1.8" marker-end="url(#fRed)"/>
+      <text x="395" y="484" font-size="7.8" font-weight="700" fill="#dc2626" text-anchor="middle">SAGA Refund: Feign /credit</text>
+
+      <path d="M 327 510 L 877 510" stroke="#dc2626" stroke-width="1.6" marker-end="url(#fRed)"/>
+      <text x="602" y="504" font-size="7.6" font-weight="700" fill="#991b1b" text-anchor="middle">Outbox: 'transaction.refunded' + 'fraud.detected' (5 fails -&gt; Account BLOCKED + Alert)</text>
+    </svg>
+    <div class="diagram-caption">Figure 2: Complete Transfer Lifecycle with Outbox, Redis Fraud Checks, Constant-Time OTP &amp; SAGA Compensation</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-accent-blue">
+      <h3>Razorpay Payment &amp; Webhook Flow</h3>
+      <ul>
+        <li><code>POST /create-order</code> calls Razorpay SDK (<code>amount * 100</code>) and saves <code>Payment (CREATED)</code>.</li>
+        <li>Razorpay posts webhook to <code>POST /webhook</code> with <code>rawBody</code>, <code>X-Razorpay-Signature</code>, and <code>x-razorpay-event-id</code>.</li>
+        <li><code>WebhookSignatureVerifier</code> validates HMAC-SHA256 in constant time before JSON parsing; deduplicates into <code>WebhookEvent (RECEIVED)</code>.</li>
+        <li><code>WebhookEventProcessor</code> (5s poll) updates <code>Payment</code>, writes <code>OutboxEvent</code>, and marks <code>PROCESSED</code>; failures log via <code>REQUIRES_NEW</code> (max 5 attempts).</li>
+      </ul>
+    </div>
+    <div class="card card-accent-cyan">
+      <h3>Auth Rotation &amp; Async Dashboards</h3>
+      <ul>
+        <li><strong>Auth Refresh:</strong> SHA-256 hashed refresh tokens rotate per call inside a shared <code>familyId</code>; token reuse revokes the entire family.</li>
+        <li><strong>Logout:</strong> Adds JWT <code>jti</code> to Redis <code>jwt:denylist:{jti}</code> for remaining TTL.</li>
+        <li><strong>Dashboards &amp; CSV:</strong> <code>CompletableFuture</code> aggregates MySQL + Feign calls on <code>dashboardExecutor</code>; <code>@Async</code> generates CSV reports on <code>reportTaskExecutor</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 5: KAFKA, REDIS & RESILIENCY MATRIX ==================== -->
+  <div class="page-break"></div>
+  <h2>Kafka Event Contracts, Dead Letter Topics &amp; Redis Matrix</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Kafka Topic</th>
+        <th>Producer</th>
+        <th>Consumer(s)</th>
+        <th>Key</th>
+        <th>Reliability / DLT Policy</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>transaction.initiated</code></td><td><code>transaction-service</code> (Outbox)</td><td><code>fraud-detection-service</code></td><td><code>transactionId</code></td><td>3x exp backoff (1s-10s) -&gt; <code>.DLT</code></td></tr>
+      <tr><td><code>fraud.check.clean</code></td><td><code>fraud-detection-service</code></td><td><code>transaction-service</code></td><td><code>transactionId</code></td><td>Idempotent <code>PROCESSING</code> check</td></tr>
+      <tr><td><code>verification.required</code></td><td><code>fraud-detection-service</code></td><td><code>transaction-service</code></td><td><code>transactionId</code></td><td>Atomic SQL <code>UPDATE ... WHERE PROCESSING</code></td></tr>
+      <tr><td><code>transaction.otp.generated</code></td><td><code>transaction-service</code> (<code>OtpService</code>)</td><td><code>notification-service</code></td><td><code>transactionId</code></td><td>10s Kafka ack; SHA-256 claim -&gt; <code>-dlt</code></td></tr>
+      <tr><td><code>transaction.completed</code></td><td><code>transaction-service</code> (Outbox)</td><td><code>account-service</code>, <code>notification-service</code> (x3)</td><td><code>transactionId</code></td><td><code>AccountProcessedEvent</code> + <code>ProcessedNotification</code></td></tr>
+      <tr><td><code>fraud.detected</code></td><td><code>transaction-service</code> (Outbox)</td><td><code>account-service</code>, <code>notification-service</code></td><td><code>senderAccount</code></td><td><code>PESSIMISTIC_WRITE</code> block + SHA-256 alert</td></tr>
+      <tr><td><code>transaction.refunded</code></td><td><code>transaction-service</code> (Outbox)</td><td><code>notification-service</code></td><td><code>transactionId</code></td><td>SHA-256 alert + <code>-dlt</code></td></tr>
+      <tr><td><code>payment.completed</code></td><td><code>payment-service</code> (Outbox)</td><td><code>notification-service</code></td><td><code>paymentId</code></td><td>Outbox + SHA-256 alert + <code>-dlt</code></td></tr>
+      <tr><td><code>payment.failed</code></td><td><code>payment-service</code> (Outbox)</td><td><code>notification-service</code> + Recovery API</td><td><code>paymentId</code></td><td><code>-dlt</code> + <code>/reprocess/payment-failed</code></td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Redis Key Pattern</th>
+        <th>Service</th>
+        <th>Mechanism / TTL</th>
+        <th>Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Gateway Token Bucket</td><td><code>api-gateway</code></td><td>Lua script (per IP)</td><td>Rate limiting (10/20 core, 5/10 payments)</td></tr>
+      <tr><td><code>jwt:denylist:{jti}</code></td><td><code>auth-service</code> / <code>api-gateway</code></td><td>String / remaining JWT TTL</td><td>Instant access-token revocation on logout</td></tr>
+      <tr><td><code>payload:nonce:{client}:{nonce}</code></td><td><code>api-gateway</code></td><td><code>setIfAbsent</code> / <code>600s</code></td><td>Blocks HTTP request replay attacks</td></tr>
+      <tr><td><code>fraud:velocity:{account}</code></td><td><code>fraud-detection-service</code></td><td>Atomic <code>INCR</code> / <code>60s</code></td><td>Flags &gt; 5 transfers per minute</td></tr>
+      <tr><td><code>fraud.avg_amount:{account}</code></td><td><code>fraud-detection-service</code></td><td><code>BigDecimal</code> moving avg</td><td>Flags &gt; 5x average spend spike</td></tr>
+      <tr><td><code>verification:otp*</code> / <code>attempts</code> / <code>resend-*</code></td><td><code>transaction-service</code></td><td><code>5m</code> / <code>60s</code> / <code>30m</code></td><td>OTP cache, max 5 attempts, 60s cooldown, max 3 resends</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Senior Interview Q&amp;A Cheat Sheet (6+ YOE)</h2>
+
+  <div class="qa-item">
+    <div class="qa-q">Q1. How did you solve the MySQL-to-Kafka dual-write problem?</div>
+    <div class="qa-a">Both <code>transaction-service</code> and <code>payment-service</code> write business updates and an outbox row (<code>PENDING</code>) inside the same local <code>@Transactional</code> MySQL commit. A scheduled <code>OutboxPublisher</code> polls every 5s, blocks up to 10s for Kafka broker ack, and marks rows <code>PUBLISHED</code>.</div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-q">Q2. How does your gateway enforce zero-trust security beyond standard JWT checks?</div>
+    <div class="qa-a"><code>SecurityConfig</code> validates HS256 JWTs and checks Redis <code>jwt:denylist:{jti}</code> so logged-out tokens fail immediately. Before routing, <code>PayloadIntegrityFilter</code> verifies client secret HMAC-SHA256 signatures, SHA-256 body hashes, a 300s timestamp window, and stores nonces atomically in Redis (600s TTL) via <code>setIfAbsent</code>.</div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-q">Q3. How do you prevent race conditions on account balances and duplicate Kafka credits?</div>
+    <div class="qa-a"><code>AccountRepository.findByAccountNumberForUpdate</code> acquires <code>PESSIMISTIC_WRITE</code> row locks on all balance mutations. On Kafka consumers, <code>AccountProcessedEventRepository.insertIfAbsent</code> deduplicates receiver credits, while <code>NotificationIdempotencyService</code> uses SHA-256 claim rows in <code>ProcessedNotification</code>.</div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-q">Q4. How does Refresh Token Rotation detect stolen tokens, and how do webhooks survive DB rollbacks?</div>
+    <div class="qa-a"><code>auth-service</code> hashes refresh tokens (SHA-256) with a <code>familyId</code>; replaying a revoked token triggers <code>revokeAllByFamilyId()</code>. In <code>payment-service</code>, <code>WebhookEventRetryService.recordFailure</code> uses <code>Propagation.REQUIRES_NEW</code> so failure counts commit even when the main webhook transaction rolls back.</div>
+  </div>
+
+</body>
+</html>
