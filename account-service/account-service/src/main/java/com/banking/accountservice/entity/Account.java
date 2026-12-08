@@ -49,6 +49,9 @@ public class Account {
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal dailyTransactionLimit;
 
+    @Column(nullable = false)
+    private Long userId;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 

@@ -101,6 +101,7 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET_BASE64: ${JWT_SECRET_BASE64}
     depends_on:
       mysql:
         condition: service_healthy
@@ -124,6 +125,7 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET_BASE64: ${JWT_SECRET_BASE64}
     depends_on:
       mysql:
         condition: service_healthy

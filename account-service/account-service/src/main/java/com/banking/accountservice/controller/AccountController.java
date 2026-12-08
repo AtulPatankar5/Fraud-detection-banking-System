@@ -9,8 +9,15 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 
 import java.math.BigDecimal;
 
@@ -23,38 +30,82 @@ public class AccountController {
 
     private final AccountService accountService;
 
+    @Value("${security.internal-service.token}")
+    private String internalServiceToken;
+
     @PostMapping("/create")
     public ResponseEntity<ApiResponse<AccountResponse>> createAccount(
-            @Valid @RequestBody CreateAccountRequest request) {
+            @Valid @RequestBody CreateAccountRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
 
-        return ResponseEntity.status(HttpStatus.CREATED).
-                body(ApiResponse.success(
+        Long userId = jwt.getClaim("userId");
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(
                         "Account Created Successfully",
-                        accountService.createAccount(request)
+                        accountService.createAccount(request, userId)
                 ));
     }
 
     @GetMapping("/{accountNumber}")
     public ResponseEntity<ApiResponse<AccountResponse>> getAccountByAccountNumber(
-            @PathVariable String accountNumber) {
+            @PathVariable String accountNumber,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = jwt.getClaim("userId");
 
         return ResponseEntity.ok(
                 ApiResponse.success(
                         "Account fetched Successfully!",
-                        accountService.getAccountByAccountNumber(accountNumber)
-                ));
+                        accountService.getAccountByAccountNumber(
+                                accountNumber, userId
+                        )
+                )
+        );
+    }
+
+
+    @GetMapping("/internal/{accountNumber}/balance")
+    public ResponseEntity<ApiResponse<BigDecimal>> getInternalBalance(
+            @PathVariable String accountNumber,
+            @RequestHeader(value = "X-Internal-Service-Token", required = false)
+            String serviceToken) {
+
+        // Validate internal service token
+        if (serviceToken == null ||
+                !MessageDigest.isEqual(
+                        internalServiceToken.getBytes(StandardCharsets.UTF_8),
+                        serviceToken.getBytes(StandardCharsets.UTF_8))) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid internal service credentials"
+            );
+        }
+
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Internal balance fetched successfully",
+                        accountService.getAccountBalanceForInternalService(accountNumber)
+                )
+        );
     }
 
     @GetMapping("/{accountNumber}/balance")
     public ResponseEntity<ApiResponse<BigDecimal>> getBalance(
-            @Valid @PathVariable String accountNumber) {
+            @PathVariable String accountNumber,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = jwt.getClaim("userId");
 
         return ResponseEntity.ok(
                 ApiResponse.success(
                         "Balance fetched successfully",
-                        accountService.getbalance(accountNumber)
-                ));
+                        accountService.getBalance(accountNumber, userId)
+                )
+        );
     }
+
 
     @PutMapping("/{accountNumber}/block")
     public ResponseEntity<ApiResponse<Void>> blockAccount(@PathVariable String accountNumber) {
@@ -70,14 +121,25 @@ public class AccountController {
     //Saga Step 1 - Deduct balance
     // Called from transaction service when transfer is initiated
     @PutMapping("/{accountNumber}/deduct")
-    public ResponseEntity<ApiResponse<Void>> deductBalance(@RequestParam @Positive BigDecimal amount,
-                                                           @PathVariable String accountNumber) {
-        accountService.debitBalance(accountNumber, amount);
-        return ResponseEntity.ok(ApiResponse.success(
-                "Amount deducted Successfully",
-                null)
+    public ResponseEntity<ApiResponse<Void>> deductBalance(
+            @RequestParam @Positive BigDecimal amount,
+            @PathVariable String accountNumber,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = jwt.getClaim("userId");
+
+        accountService.debitBalance(
+                accountNumber,
+                amount,
+                userId
         );
 
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Amount deducted Successfully",
+                        null
+                )
+        );
     }
 
     /**
@@ -100,24 +162,34 @@ public class AccountController {
     }
 
     @GetMapping("/dashboard/summary")
-    public ResponseEntity<ApiResponse<AccountDashboardResponse>> getDashboardSummary() {
+    public ResponseEntity<ApiResponse<AccountDashboardResponse>>
+    getDashboardSummary(@AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = jwt.getClaim("userId");
+        String role = jwt.getClaimAsString("role");
 
         return ResponseEntity.ok(
                 ApiResponse.success(
                         "Dashboard summary fetched successfully",
-                        accountService.getDashboardSummary()
+                        accountService.getDashboardSummary(userId, role)
                 )
         );
     }
 
     @GetMapping("/{accountNumber}/dashboard")
     public ResponseEntity<ApiResponse<AccountTransactionDashboardResponse>>
-    getAccountTransactionDashboard(@PathVariable String accountNumber) {
+    getAccountTransactionDashboard(
+            @PathVariable String accountNumber,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = jwt.getClaim("userId");
 
         return ResponseEntity.ok(
                 ApiResponse.success(
                         "Account dashboard fetched successfully",
-                        accountService.getAccountTransactionDashboard(accountNumber)
+                        accountService.getAccountTransactionDashboard(
+                                accountNumber, userId
+                        )
                 )
         );
     }
@@ -125,12 +197,18 @@ public class AccountController {
 
     @GetMapping("/{accountNumber}/notification-dashboard")
     public ResponseEntity<ApiResponse<AccountNotificationDashboardResponse>>
-    getAccountNotificationDashboard(@PathVariable String accountNumber) {
+    getAccountNotificationDashboard(
+            @PathVariable String accountNumber,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = jwt.getClaim("userId");
 
         return ResponseEntity.ok(
                 ApiResponse.success(
                         "Account notification dashboard fetched successfully",
-                        accountService.getAccountNotificationDashboard(accountNumber)
+                        accountService.getAccountNotificationDashboard(
+                                accountNumber, userId
+                        )
                 )
         );
     }

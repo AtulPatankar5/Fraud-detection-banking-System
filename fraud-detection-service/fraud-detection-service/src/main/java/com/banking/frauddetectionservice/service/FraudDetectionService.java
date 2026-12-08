@@ -47,6 +47,8 @@ public class FraudDetectionService {
     @Value("${fraud.max-balance-percentage}")
     private double maxBalancePercentage;
 
+    @Value("${security.internal-service.token}")
+    private String internalServiceToken;
 
     private String getRequiredValue(Map<String, Object> payload, String key) {
 
@@ -94,8 +96,11 @@ public class FraudDetectionService {
         BigDecimal balance;
         try {
 
-            ApiResponse<BigDecimal> response = accountServiceClient.getBalance(senderAccountNumber);
-
+            ApiResponse<BigDecimal> response =
+                    accountServiceClient.getBalance(
+                            senderAccountNumber,
+                            internalServiceToken
+                    );
             if (response == null || !response.success() || response.data() == null) {
 
                 throw new AccountServiceException(

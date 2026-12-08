@@ -41,14 +41,22 @@ public class AccountService {
     @Qualifier("dashboardExecutor")
     private final Executor dashboardExecutor;
 
+    public BigDecimal getAccountBalanceForInternalService(String accountNumber) {
+
+        Account account = getAccountOrThrow(accountNumber);
+
+        return account.getBalance();
+    }
+
     @Transactional
-    public AccountResponse createAccount(CreateAccountRequest request) {
+    public AccountResponse createAccount(CreateAccountRequest request, Long userId) {
         log.info("Creating account request {}", request.getEmail());
         if (accountRepository.existsByEmail(request.getEmail())) {
             throw new AccountAlreadyPresent("Account already exists for email " + request.getEmail());
         }
 
         Account account = new Account();
+        account.setUserId(userId);
         account.setEmail(request.getEmail());
         account.setAccountHolderName(request.getAccountHolderName());
         account.setAccountType(request.getAccountType());
@@ -94,8 +102,15 @@ public class AccountService {
     }
 
     @Transactional(readOnly = true)
-    public AccountResponse getAccountByAccountNumber(String accountNumber) {
-        Account account = getAccountOrThrow(accountNumber);
+    public AccountResponse getAccountByAccountNumber(
+            String accountNumber,
+            Long userId) {
+
+        Account account = accountRepository
+                .findByAccountNumberAndUserId(accountNumber, userId)
+                .orElseThrow(() ->
+                        new AccountNotFoundException("Account not found"));
+
         return mapToResponse(account);
     }
 
@@ -106,8 +121,13 @@ public class AccountService {
      * @return
      */
     @Transactional(readOnly = true)
-    public BigDecimal getbalance(String accountNumber) {
-        Account account = getAccountOrThrow(accountNumber);
+    public BigDecimal getBalance(String accountNumber, Long userId) {
+
+        Account account = accountRepository
+                .findByAccountNumberAndUserId(accountNumber, userId)
+                .orElseThrow(() ->
+                        new AccountNotFoundException("Account not found"));
+
         return account.getBalance();
     }
 
@@ -132,31 +152,52 @@ public class AccountService {
      * @param accountNumber
      * @param amount
      */
-    @Transactional
-    public void debitBalance(String accountNumber, BigDecimal amount) {
 
-        log.info("Deducting balance for account {}", accountNumber);
+    @Transactional
+    public void debitBalance(
+            String accountNumber,
+            BigDecimal amount,
+            Long userId) {
+
+        log.info(
+                "Deducting balance for account {} and user {}",
+                accountNumber, userId
+        );
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Deduction amount must be greater than zero");
+            throw new IllegalArgumentException(
+                    "Deduction amount must be greater than zero"
+            );
         }
 
-        Account account = getAccountForUpdate(accountNumber);
+        // Fetch account only if it belongs to the authenticated user.
+        // Pessimistic write lock is preserved.
+        Account account = accountRepository
+                .findByAccountNumberAndUserIdForUpdate(accountNumber, userId)
+                .orElseThrow(() ->
+                        new AccountNotFoundException("Account not found")
+                );
 
         if (account.getAccountStatus() != AccountStatus.ACTIVE) {
-            throw new AccountNotActiveException("Account status is not ACTIVE");
+            throw new AccountNotActiveException(
+                    "Account status is not ACTIVE"
+            );
         }
 
         if (account.getBalance().compareTo(amount) < 0) {
             throw new InsufficientBalanceException(
-                    "Insufficient balance for account number " + accountNumber);
+                    "Insufficient balance for account number " + accountNumber
+            );
         }
 
         account.setBalance(account.getBalance().subtract(amount));
 
         accountRepository.save(account);
 
-        log.info("Deduction successful. New balance: {}", account.getBalance());
+        log.info(
+                "Deduction successful. New balance: {}",
+                account.getBalance()
+        );
     }
 
     /**
@@ -230,53 +271,59 @@ public class AccountService {
                         "Account not found with account number: " + accountNumber));
     }
 
-    public AccountDashboardResponse getDashboardSummary() {
+
+    public AccountDashboardResponse getDashboardSummary(
+            Long userId, String role) {
 
         log.info("Starting dashboard queries on thread: {}",
                 Thread.currentThread().getName());
+
+        boolean isAdmin = "ADMIN".equals(role);
+
         CompletableFuture<Long> totalAccountsFuture =
                 CompletableFuture.supplyAsync(() -> {
+
                     log.info("Total accounts query running on thread: {}",
                             Thread.currentThread().getName());
 
-                    return accountRepository.count();
-                }, dashboardExecutor).exceptionally(exception -> {
-                    log.error("Failed to fetch total accounts", exception);
-                    throw new CompletionException("Unable to fetch total accounts", exception);
-                });
+                    return isAdmin
+                            ? accountRepository.count()
+                            : accountRepository.countByUserId(userId);
 
+                }, dashboardExecutor);
 
         CompletableFuture<Long> activeAccountsFuture =
                 CompletableFuture.supplyAsync(() -> {
+
                     log.info("Active accounts query running on thread: {}",
                             Thread.currentThread().getName());
 
-                    return accountRepository.countByAccountStatus(AccountStatus.ACTIVE);
-                }, dashboardExecutor).exceptionally(exception -> {
-                    log.error("Failed to fetch active accounts", exception);
-                    throw new CompletionException("Unable to fetch active accounts", exception);
-                });
+                    return isAdmin
+                            ? accountRepository.countByAccountStatus(
+                            AccountStatus.ACTIVE)
+                            : accountRepository.countByUserIdAndAccountStatus(
+                            userId, AccountStatus.ACTIVE);
 
+                }, dashboardExecutor);
 
         CompletableFuture<BigDecimal> totalBalanceFuture =
                 CompletableFuture.supplyAsync(() -> {
+
                     log.info("Total balance query running on thread: {}",
                             Thread.currentThread().getName());
 
-                    return accountRepository.getTotalBalance();
-                }, dashboardExecutor).exceptionally(exception -> {
-                    log.error("Failed to fetch total balance", exception);
-                    throw new CompletionException("Unable to fetch total balance", exception);
-                });
+                    return isAdmin
+                            ? accountRepository.getTotalBalance()
+                            : accountRepository.getTotalBalanceByUserId(userId);
 
-        // Wait until all three queries complete
+                }, dashboardExecutor);
+
         CompletableFuture.allOf(
                 totalAccountsFuture,
                 activeAccountsFuture,
                 totalBalanceFuture
         ).join();
 
-        // Collect the results
         return AccountDashboardResponse.builder()
                 .totalAccounts(totalAccountsFuture.join())
                 .activeAccounts(activeAccountsFuture.join())
@@ -286,14 +333,13 @@ public class AccountService {
 
 
     public AccountTransactionDashboardResponse getAccountTransactionDashboard(
-            String accountNumber) {
+            String accountNumber, Long userId) {
 
-        CompletableFuture<AccountResponse> accountFuture =
-                CompletableFuture.supplyAsync(
-                        () -> getAccountByAccountNumber(accountNumber),
-                        dashboardExecutor
-                );
+        // Step 1: Validate account ownership synchronously
+        AccountResponse account =
+                getAccountByAccountNumber(accountNumber, userId);
 
+        // Step 2: Fetch transaction history asynchronously
         CompletableFuture<List<TransactionHistoryResponse>> transactionsFuture =
                 CompletableFuture.supplyAsync(() -> {
 
@@ -301,48 +347,43 @@ public class AccountService {
                             transactionServiceClient.getTransactionHistory(accountNumber);
 
                     if (response == null || !response.success()) {
-                        throw new RuntimeException("Unable to fetch transaction history");
+                        throw new RuntimeException(
+                                "Unable to fetch transaction history"
+                        );
                     }
 
                     return response.data();
 
                 }, dashboardExecutor);
 
-        return accountFuture.thenCombine(
-                transactionsFuture,
-                (account, transactions) ->
-                        AccountTransactionDashboardResponse.builder()
-                                .account(account)
-                                .transactions(transactions)
-                                .build()
-        ).join();
+        // Step 3: Build dashboard
+        return AccountTransactionDashboardResponse.builder()
+                .account(account)
+                .transactions(transactionsFuture.join())
+                .build();
     }
 
+
     public AccountNotificationDashboardResponse getAccountNotificationDashboard(
-            String accountNumber) {
+            String accountNumber, Long userId) {
 
-        return CompletableFuture
-                .supplyAsync(
-                        () -> getAccountByAccountNumber(accountNumber),
+        // Step 1: Validate account ownership synchronously
+        AccountResponse account =
+                getAccountByAccountNumber(accountNumber, userId);
+
+        // Step 2: Fetch notification preferences asynchronously
+        CompletableFuture<NotificationPreferenceResponse> preferencesFuture =
+                CompletableFuture.supplyAsync(
+                        () -> notificationServiceClient.getPreferences(
+                                account.getEmail()
+                        ),
                         dashboardExecutor
-                )
-                .thenCompose(account -> {
+                );
 
-                    log.info("Account fetched on thread: {}",
-                            Thread.currentThread().getName());
-
-                    String email = account.getEmail();
-
-                    return CompletableFuture.supplyAsync(
-                            () -> notificationServiceClient.getPreferences(email),
-                            dashboardExecutor
-                    ).thenApply(preferences ->
-                            AccountNotificationDashboardResponse.builder()
-                                    .account(account)
-                                    .notificationPreferences(preferences)
-                                    .build()
-                    );
-                })
-                .join();
+        // Step 3: Build dashboard
+        return AccountNotificationDashboardResponse.builder()
+                .account(account)
+                .notificationPreferences(preferencesFuture.join())
+                .build();
     }
 }

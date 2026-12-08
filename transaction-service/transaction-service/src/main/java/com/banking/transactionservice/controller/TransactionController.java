@@ -13,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,11 +29,23 @@ public class TransactionController {
 
     private final TransactionService transactionService;
 
+
     @PostMapping("/transfer")
     public ResponseEntity<ApiResponse<TransactionResponse>> transfer(
-            @Valid @RequestBody TransferRequest transferRequest) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Transaction initiated successfully",
-                transactionService.transfer(transferRequest)));
+            @Valid @RequestBody TransferRequest transferRequest,
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestHeader("Authorization") String authorization) {
+
+        Long userId = jwt.getClaim("userId");
+
+        log.info("Transfer request initiated by userId: {}", userId);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                ApiResponse.success(
+                        "Transaction initiated successfully",
+                        transactionService.transfer(transferRequest, authorization)
+                )
+        );
     }
 
     @GetMapping("/{transactionId}")

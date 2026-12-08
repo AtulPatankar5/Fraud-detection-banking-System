@@ -63,23 +63,17 @@ public class TransactionEventConsumer {
             return;
         }
 
-        ApiResponse<AccountResponse> accountResponse =
-                accountServiceClient.getAccountDetails(accountNumber);
+        String customerEmail = transaction.getEmail();
 
-        if (accountResponse == null
-                || !accountResponse.success()
-                || accountResponse.data() == null
-                || accountResponse.data().getEmail() == null
-                || accountResponse.data().getEmail().isBlank()) {
-
+        if (customerEmail == null || customerEmail.isBlank()) {
             throw new IllegalStateException(
-                    "Customer email not found for account: " + accountNumber
+                    "Customer email not found for transaction: " + transactionId
             );
         }
 
         transactionService.processVerificationRequired(
                 transactionId,
-                accountResponse.data().getEmail(),
+                customerEmail,
                 reason
         );
     }

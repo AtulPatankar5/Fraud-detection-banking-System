@@ -1,5 +1,6 @@
 package com.banking.accountservice.exception;
 
+import com.banking.accountservice.exception.customExceptions.AccountNotFoundException;
 import com.banking.accountservice.response.ApiResponse;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;

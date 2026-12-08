@@ -70,7 +70,7 @@ public class TransactionService {
      * @return
      */
     @Transactional
-    public TransactionResponse transfer(TransferRequest transferRequest) {
+    public TransactionResponse transfer(TransferRequest transferRequest, String authorization) {
 
         log.info("SAGA Starts - Transfer from {} -> {} and amount {}",
                 transferRequest.getSenderAccountNumber(),
@@ -79,7 +79,7 @@ public class TransactionService {
 
         // Step 1: Fetch sender account details
         AccountResponse senderAccount = accountServiceClient
-                .getAccountDetails(transferRequest.getSenderAccountNumber())
+                .getAccountDetails(transferRequest.getSenderAccountNumber(), authorization)
                 .data();
 
         if (senderAccount == null || senderAccount.getEmail() == null
@@ -91,7 +91,8 @@ public class TransactionService {
         // Step 2: Deduct balance from sender
         accountServiceClient.deductBalance(
                 transferRequest.getAmount(),
-                transferRequest.getSenderAccountNumber());
+                transferRequest.getSenderAccountNumber(),
+                authorization);
 
         // Step 3: Create transaction
         Transaction transaction = new Transaction();
@@ -338,11 +339,7 @@ public class TransactionService {
         );
 
         // Step 2: Fetch sender email
-        AccountResponse senderAccount = accountServiceClient.getAccountDetails(
-                transaction.getSenderAccountNumber()
-        ).data();
-
-        String senderEmail = senderAccount.getEmail();
+        String senderEmail = transaction.getEmail();
 
         // Step 3: Update transaction status
         transaction.setStatus(TransactionStatus.FLAGGED);

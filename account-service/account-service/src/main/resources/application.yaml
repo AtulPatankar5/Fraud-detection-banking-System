@@ -41,3 +41,11 @@ management:
     web:
       exposure:
         include: health,info
+
+security:
+  jwt:
+    secret: ${JWT_SECRET_BASE64}
+    expiration: 900000
+    refresh-expiration: 604800000
+  internal-service:
+    token: ${INTERNAL_SERVICE_TOKEN}
